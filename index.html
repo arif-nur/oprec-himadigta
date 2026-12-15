@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Recruitment Anggota HIMADIGTA — Bisnis Digital UNAIC</title>
+  <!-- Memuat Tailwind CSS untuk tata letak responsif dan utilitas visual -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+            accent: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Transisi halus untuk bagian dinamis, kartu ringkasan, dan notifikasi toast */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+    /* Aksen latar belakang halus bertema ekosistem digital */
+    .digital-grid-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Gaya cetak agar bukti pendaftaran rapi saat dicetak */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #submittedSummaryCard {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-600 selection:text-white min-h-screen flex flex-col">
+  <!-- Kotak notifikasi custom (pengganti alert bawaan browser) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <!-- Header Navigasi Utama -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Identitas Organisasi -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-700 via-brand-600 to-accent-600 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 tracking-tight text-sm sm:text-base truncate">HIMADIGTA UNAIC</span>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200/80">
+              OPREC Anggota
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Himpunan Mahasiswa Digital Talent • Bisnis Digital UNAIC</p>
+        </div>
+      </div>
+
+      <!-- Tombol Pergantian Mode (Pendaftar vs Mode Panitia) -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0" role="tablist" aria-label="Mode Tampilan">
+        <button
+          type="button"
+          id="tabPendaftar"
+          role="tab"
+          aria-selected="true"
+          onclick="switchViewMode('pendaftar')"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Formulir</span>
+        </button>
+        <button
+          type="button"
+          id="tabPanitia"
+          role="tab"
+          aria-selected="false"
+          onclick="switchViewMode('panitia')"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5"
+        >
+          <svg id="headerLockIcon" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Mode Panitia</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- ==================== TAMPILAN MODE PENDAFTAR ==================== -->
+    <section id="viewPendaftar" aria-label="Formulir Pendaftaran Anggota HIMADIGTA">
+      <!-- Banner Hero Modern Bertema Digital Talent -->
+      <div class="rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-accent-700 text-white p-6 sm:p-8 shadow-md mb-6 relative overflow-hidden">
+        <div class="digital-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold text-brand-100 mb-3">
+              <span class="w-2 h-2 rounded-full bg-accent-500"></span>
+              <span>Open Recruitment Anggota HIMADIGTA</span>
+              <span>•</span>
+              <span>Bisnis Digital UNAIC</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight mb-2.5">
+              Wujudkan Potensi Digital Talent Bersama HIMADIGTA
+            </h1>
+            <p class="text-sm sm:text-base text-brand-100/95 leading-relaxed">
+              Bergabunglah bersama keluarga besar <strong>Himpunan Mahasiswa Digital Talent (HIMADIGTA)</strong> Program Studi Bisnis Digital UNAIC. Pilih bidang yang sesuai minatmu dan lengkapi formulir di bawah ini.
+            </p>
+          </div>
+
+          <!-- Ringkasan Cepat Langkah -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 lg:w-80">
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3">
+              <div class="text-xs text-brand-100/80">Bagian</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-0.5">5 Tahap</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3">
+              <div class="text-xs text-brand-100/80">Bidang</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-0.5">6 Pilihan</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3">
+              <div class="text-xs text-brand-100/80">Mode</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-0.5">Interaktif</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indikator Progres Langkah & Kelengkapan -->
+        <div class="mt-6 pt-5 border-t border-white/15 relative z-10 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
+            <span class="font-semibold text-white" id="progressLabel">Progres Pengisian: 0%</span>
+            <span class="text-brand-100" id="progressCount">0 / 15 kolom wajib terisi</span>
+          </div>
+          <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-accent-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Navigasi Cepat 5 Langkah / Bagian -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 no-print" id="stepNavPills">
+            <button type="button" onclick="scrollToSection('secIdentitas')" data-step-pill="1" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-left transition border border-white/15">
+              <div class="text-[11px] text-brand-100/80 font-medium">Langkah 1</div>
+              <div class="text-xs font-bold text-white truncate">Identitas &amp; Kontak</div>
+            </button>
+            <button type="button" onclick="scrollToSection('secBidang')" data-step-pill="2" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-left transition border border-white/10">
+              <div class="text-[11px] text-brand-100/80 font-medium">Langkah 2</div>
+              <div class="text-xs font-bold text-white truncate">Pilihan Bidang</div>
+            </button>
+            <button type="button" onclick="scrollToSection('secUmum')" data-step-pill="3" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-left transition border border-white/10">
+              <div class="text-[11px] text-brand-100/80 font-medium">Langkah 3</div>
+              <div class="text-xs font-bold text-white truncate">Umum &amp; Komitmen</div>
+            </button>
+            <button type="button" onclick="scrollToSection('dynamicSectionContainer')" data-step-pill="4" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-left transition border border-white/10">
+              <div class="text-[11px] text-brand-100/80 font-medium">Langkah 4</div>
+              <div class="text-xs font-bold text-white truncate">Khusus Bidang</div>
+            </button>
+            <button type="button" onclick="scrollToSection('secPersetujuan')" data-step-pill="5" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-left transition border border-white/10">
+              <div class="text-[11px] text-brand-100/80 font-medium">Langkah 5</div>
+              <div class="text-xs font-bold text-white truncate">Wawancara &amp; Ikrar</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Ringkasan Pendaftaran Setelah Submit (Muncul Otomatis Saat Berhasil Submit) -->
+      <div id="submittedSummaryCard" class="hidden mb-6 rounded-3xl bg-white border-2 border-accent-500/40 shadow-md p-6 sm:p-8 animate-fade-in">
+        <!-- Diisi otomatis via JavaScript setelah submit sukses -->
+      </div>
+
+      <!-- Tata Letak 2 Kolom di Desktop: Formulir di Kiri, Panduan & Draf di Kanan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Kolom Formulir Utama -->
+        <form id="oprecForm" class="lg:col-span-8 space-y-6" novalidate>
+          <!-- BAGIAN 1: IDENTITAS & KONTAK PENDAFTAR -->
+          <div id="secIdentitas" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 scroll-mt-24">
+            <div class="flex items-start gap-3.5 pb-4 mb-5 border-b border-slate-100">
+              <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200/80 shrink-0 mt-0.5">
+                01
+              </span>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Identitas &amp; Kontak Pendaftar</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Isi identitas lengkap serta nomor WhatsApp aktif untuk keperluan informasi seleksi.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Nama Lengkap -->
+              <div class="sm:col-span-2">
+                <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Nama Lengkap <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="namaLengkap"
+                  name="namaLengkap"
+                  required
+                  placeholder="Contoh: Naufal Pratama Wijaya"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Nama Panggilan -->
+              <div>
+                <label for="namaPanggilan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Nama Panggilan <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="namaPanggilan"
+                  name="namaPanggilan"
+                  required
+                  placeholder="Contoh: Naufal"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- NIM -->
+              <div>
+                <label for="nim" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  NIM <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="nim"
+                  name="nim"
+                  required
+                  placeholder="Contoh: 1030250018"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Angkatan / Semester -->
+              <div>
+                <label for="angkatanSemester" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Angkatan / Semester <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="angkatanSemester"
+                  name="angkatanSemester"
+                  required
+                  placeholder="Contoh: Angkatan 2025 / Semester 3"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Nomor WhatsApp Aktif -->
+              <div>
+                <label for="whatsapp" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Nomor WhatsApp Aktif <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="whatsapp"
+                  name="whatsapp"
+                  required
+                  placeholder="Contoh: 081234567890"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Username Instagram / Media Sosial -->
+              <div>
+                <label for="instagram" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Username Instagram / Media Sosial <span class="text-slate-400 font-normal">(Opsional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="instagram"
+                  name="instagram"
+                  placeholder="Contoh: @naufal.bd"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+              </div>
+
+              <!-- Domisili -->
+              <div>
+                <label for="domisili" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Domisili Saat Ini <span class="text-rose-600">*</span>
+                </label>
+                <select
+                  id="domisili"
+                  name="domisili"
+                  required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                >
+                  <option value="">-- Pilih Domisili --</option>
+                  <option value="Cilacap (Kos / Kontrakan / Rumah)">Cilacap (Kos / Kontrakan / Rumah)</option>
+                  <option value="Luar Cilacap (Sekitar Banyumas Raya)">Luar Cilacap (Sekitar Banyumas Raya)</option>
+                  <option value="Luar Kota Lainnya">Luar Kota Lainnya</option>
+                </select>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN 2: PILIHAN BIDANG -->
+          <div id="secBidang" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 scroll-mt-24">
+            <div class="flex items-start gap-3.5 pb-4 mb-5 border-b border-slate-100">
+              <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200/80 shrink-0 mt-0.5">
+                02
+              </span>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Pilihan Bidang</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Pilih bidang utama yang paling sesuai dengan minat dan kekuatanmu.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Pilihan Bidang 1 (Wajib) -->
+              <div>
+                <label for="pilihanBidang1" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Pilihan Bidang 1 <span class="text-rose-600">*</span>
+                </label>
+                <select
+                  id="pilihanBidang1"
+                  name="pilihanBidang1"
+                  required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                >
+                  <option value="">-- Pilih Bidang Utama --</option>
+                  <option value="Sekretaris">Sekretaris</option>
+                  <option value="Bendahara">Bendahara</option>
+                  <option value="SOSMAG">SOSMAG</option>
+                  <option value="EKOBIS">EKOBIS</option>
+                  <option value="HUMAS">HUMAS</option>
+                  <option value="KOMINFO">KOMINFO</option>
+                </select>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Pilihan Bidang 2 (Opsional / Cadangan) -->
+              <div>
+                <label for="pilihanBidang2" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Pilihan Bidang 2 <span class="text-slate-400 font-normal">(Opsional / Cadangan)</span>
+                </label>
+                <select
+                  id="pilihanBidang2"
+                  name="pilihanBidang2"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                >
+                  <option value="">-- Tidak Ada / Hanya Pilihan 1 --</option>
+                  <option value="Sekretaris">Sekretaris</option>
+                  <option value="Bendahara">Bendahara</option>
+                  <option value="SOSMAG">SOSMAG</option>
+                  <option value="EKOBIS">EKOBIS</option>
+                  <option value="HUMAS">HUMAS</option>
+                  <option value="KOMINFO">KOMINFO</option>
+                </select>
+                <p class="text-xs text-slate-400 mt-1">Boleh dikosongkan bila ingin fokus ke satu bidang.</p>
+              </div>
+
+              <!-- Alasan Memilih Bidang -->
+              <div class="sm:col-span-2">
+                <label for="alasanBidang" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Alasan Memilih Bidang 1 (dan Bidang 2 jika dipilih) <span class="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="alasanBidang"
+                  name="alasanBidang"
+                  rows="3"
+                  required
+                  placeholder="Ceritakan ketertarikan, kemampuan, atau pengalamanmu pada bidang yang kamu pilih..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                ></textarea>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN 3: PERTANYAAN UMUM & KOMITMEN -->
+          <div id="secUmum" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 scroll-mt-24">
+            <div class="flex items-start gap-3.5 pb-4 mb-5 border-b border-slate-100">
+              <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200/80 shrink-0 mt-0.5">
+                03
+              </span>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Pertanyaan Umum &amp; Komitmen</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Bagikan motivasi, pandangan terhadap HIMADIGTA, serta kesiapan waktumu.</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Motivasi Mendaftar -->
+              <div>
+                <label for="motivasi" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  1. Apa motivasi utama kamu mendaftar menjadi anggota HIMADIGTA? <span class="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="motivasi"
+                  name="motivasi"
+                  rows="3"
+                  required
+                  placeholder="Tuliskan alasan utama kamu bergabung dan nilai yang ingin kamu bangun bersama tim..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                ></textarea>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Peran HIMADIGTA bagi Mahasiswa Bisnis Digital UNAIC -->
+              <div>
+                <label for="peranHimadigta" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  2. Menurut kamu, apa peran HIMADIGTA bagi mahasiswa Bisnis Digital UNAIC? <span class="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="peranHimadigta"
+                  name="peranHimadigta"
+                  rows="3"
+                  required
+                  placeholder="Bagaimana HIMADIGTA dapat mendukung pengembangan diri dan ekosistem mahasiswa Bisnis Digital?"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                ></textarea>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Kesediaan Meluangkan Waktu -->
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">
+                  3. Apakah kamu bersedia meluangkan waktu untuk rapat, koordinasi, dan pelaksanaan program kerja HIMADIGTA? <span class="text-rose-600">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="kesediaanGroup">
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer transition text-sm">
+                    <input type="radio" name="kesediaanWaktu" value="Ya, siap berkomitmen penuh" required class="text-brand-600 focus:ring-brand-600" />
+                    <span class="font-medium text-slate-800">Ya, siap berkomitmen</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer transition text-sm">
+                    <input type="radio" name="kesediaanWaktu" value="Ya, dengan penyesuaian jadwal kuliah" class="text-brand-600 focus:ring-brand-600" />
+                    <span class="font-medium text-slate-800">Dengan penyesuaian kuliah</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 cursor-pointer transition text-sm">
+                    <input type="radio" name="kesediaanWaktu" value="Masih menimbang komitmen" class="text-brand-600 focus:ring-brand-600" />
+                    <span class="font-medium text-slate-800">Masih menimbang</span>
+                  </label>
+                </div>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1" data-radio-error="kesediaanWaktu"></p>
+              </div>
+
+              <!-- Kesibukan / Organisasi / Kepanitiaan Lain -->
+              <div>
+                <label for="kesibukanLain" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  4. Kegiatan, organisasi, kepanitiaan, atau kesibukan lain yang sedang kamu ikuti saat ini <span class="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="kesibukanLain"
+                  name="kesibukanLain"
+                  rows="2"
+                  required
+                  placeholder="Contoh: Kuliah reguler, kepanitiaan kampus, usaha kecil, atau belum ada kesibukan lain."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                ></textarea>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Kelebihan & Hal yang Ingin Dikembangkan -->
+              <div>
+                <label for="kelebihanPengembangan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  5. Kelebihan diri kamu dan hal yang masih ingin kamu kembangkan <span class="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="kelebihanPengembangan"
+                  name="kelebihanPengembangan"
+                  rows="3"
+                  required
+                  placeholder="Ceritakan kekuatan dirimu dan keterampilan yang ingin kamu tingkatkan selama berproses..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                ></textarea>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN 4: PERTANYAAN KHUSUS SESUAI PILIHAN BIDANG 1 (DINAMIS) -->
+          <div id="dynamicSectionContainer" class="bg-white rounded-2xl border border-brand-200 shadow-xs p-5 sm:p-7 transition-all scroll-mt-24">
+            <div class="flex items-start gap-3.5 pb-4 mb-5 border-b border-slate-100">
+              <span class="w-9 h-9 rounded-xl bg-accent-50 text-accent-700 font-bold text-sm flex items-center justify-center border border-accent-500/30 shrink-0 mt-0.5">
+                04
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg font-bold text-slate-900">Pertanyaan Khusus Bidang</h2>
+                  <span id="activeBidangBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                    Menunggu Pilihan Bidang 1
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Pertanyaan otomatis menyesuaikan dengan <strong>Pilihan Bidang 1</strong> yang kamu pilih.
+                </p>
+              </div>
+            </div>
+
+            <div id="dynamicQuestionsContent" class="animate-fade-in">
+              <!-- Diisi otomatis via JavaScript berdasarkan pilihanBidang1 -->
+            </div>
+          </div>
+
+          <!-- BAGIAN 5: PERSETUJUAN & PENUTUP -->
+          <div id="secPersetujuan" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 scroll-mt-24">
+            <div class="flex items-start gap-3.5 pb-4 mb-5 border-b border-slate-100">
+              <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200/80 shrink-0 mt-0.5">
+                05
+              </span>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Jadwal Wawancara &amp; Persetujuan</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Cantumkan waktu luang wawancara dan konfirmasi kebenaran data pendaftaran.</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Jadwal Luang Wawancara -->
+              <div>
+                <label for="jadwalWawancara" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Jadwal Luang untuk Wawancara <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="jadwalWawancara"
+                  name="jadwalWawancara"
+                  required
+                  placeholder="Contoh: Rabu & Jumat pukul 15.30 - 17.30 WIB, atau Sabtu pagi"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Pesan / Harapan / Catatan Tambahan -->
+              <div>
+                <label for="catatanTambahan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Pesan, Harapan, atau Catatan Tambahan <span class="text-slate-400 font-normal">(Opsional)</span>
+                </label>
+                <textarea
+                  id="catatanTambahan"
+                  name="catatanTambahan"
+                  rows="2"
+                  placeholder="Sampaikan harapanmu untuk HIMADIGTA atau informasi tambahan lainnya..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                ></textarea>
+              </div>
+
+              <!-- Pernyataan Kebenaran Data -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <label class="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="pernyataanBenar"
+                    name="pernyataanBenar"
+                    required
+                    class="mt-1 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                  />
+                  <span class="text-sm text-slate-700 leading-relaxed">
+                    Saya menyatakan bahwa seluruh data dan jawaban yang saya isikan pada formulir Open Recruitment HIMADIGTA ini adalah <strong>benar, jujur, dan dapat dipertanggungjawabkan</strong>. <span class="text-rose-600">*</span>
+                  </span>
+                </label>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1.5 pl-7"></p>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Formulir -->
+            <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <button
+                type="button"
+                onclick="resetFormWithToast()"
+                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Reset Isian</span>
+              </button>
+
+              <button
+                type="submit"
+                class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Kirim &amp; Buat Ringkasan Pendaftaran</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Kolom Kanan: Panduan Bidang & Draf Ringkasan -->
+        <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+          <!-- Kartu Daftar 6 Bidang -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900">Bidang Terbuka OPREC</h2>
+              <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">6 Bidang</span>
+            </div>
+            <ul class="space-y-2.5 text-xs text-slate-600">
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-slate-900">Sekretaris</div>
+                <div class="text-slate-500 mt-0.5">Administrasi, surat-menyurat, notulensi, &amp; arsip digital.</div>
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-slate-900">Bendahara</div>
+                <div class="text-slate-500 mt-0.5">Anggaran, kas/keuangan, &amp; laporan pertanggungjawaban.</div>
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-slate-900">SOSMAG</div>
+                <div class="text-slate-500 mt-0.5">Pengabdian &amp; dampak sosial masyarakat.</div>
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-slate-900">EKOBIS</div>
+                <div class="text-slate-500 mt-0.5">Kewirausahaan, dana usaha, &amp; inisiatif bisnis digital.</div>
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-slate-900">HUMAS</div>
+                <div class="text-slate-500 mt-0.5">Komunikasi eksternal &amp; internal serta kemitraan.</div>
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-bold text-slate-900">KOMINFO</div>
+                <div class="text-slate-500 mt-0.5">Konten kreatif, desain, dokumentasi, &amp; media sosial.</div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Kartu Draf Ringkasan Cepat -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5">
+            <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Draf Isian Saat Ini</h3>
+                <p class="text-[11px] text-slate-500">Terbarui otomatis saat kamu mengetik</p>
+              </div>
+              <span id="draftStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+                Draf
+              </span>
+            </div>
+            <div id="liveSummaryBox" class="space-y-2 text-xs text-slate-700 max-h-64 overflow-y-auto pr-1">
+              <!-- Diisi via JavaScript -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAMPILAN MODE PANITIA (TERKUNCI SANDI) ==================== -->
+    <section id="viewPanitia" class="hidden space-y-6" aria-label="Mode Panitia HIMADIGTA">
+      <!-- Layar Kunci Sandi Mode Panitia -->
+      <div id="panitiaLockScreen" class="max-w-md mx-auto my-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 animate-fade-in">
+        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 border border-brand-200/80 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+
+        <div class="text-center mb-5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 mb-2">
+            Akses Terbatas Panitia
+          </span>
+          <h1 class="text-xl font-bold text-slate-900">Kunci Mode Panitia HIMADIGTA</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Masukkan sandi panitia untuk membuka rekap pendaftar lokal, detail jawaban, ekspor data, dan struktur pertanyaan.
+          </p>
+        </div>
+
+        <form id="panitiaUnlockForm" onsubmit="handleUnlockPanitia(event)" class="space-y-4" novalidate>
+          <div>
+            <label for="panitiaPasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Sandi Panitia
+            </label>
+            <input
+              type="password"
+              id="panitiaPasswordInput"
+              name="panitiaPasswordInput"
+              autocomplete="off"
+              placeholder="Masukkan sandi panitia..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <p id="panitiaPasswordError" class="hidden text-xs font-medium text-rose-600 mt-1.5" role="alert">
+              Sandi panitia salah. Silakan periksa kembali sandi yang dimasukkan.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span>Buka Mode Panitia</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Konten Panel Panitia (Hanya Tampil Setelah Sandi Valid) -->
+      <div id="panitiaUnlockedContent" class="hidden space-y-6 animate-fade-in">
+        <!-- Header Panel Panitia + Tombol Kunci Kembali -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Terbuka • Akses Panitia
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Panel Rekap &amp; Pengelolaan OPREC HIMADIGTA</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Kelola data pendaftar yang tersimpan di penyimpanan lokal browser, ekspor JSON/CSV, atau salin struktur pertanyaan.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="exportAllApplicantsJSON()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Ekspor JSON</span>
+            </button>
+            <button
+              type="button"
+              onclick="exportAllApplicantsCSV()"
+              class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Ekspor CSV</span>
+            </button>
+            <button
+              type="button"
+              onclick="restoreDefaultApplicants()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+            >
+              Reset Data Awal
+            </button>
+            <button
+              type="button"
+              onclick="lockPanitiaMode()"
+              class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Kunci Kembali</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik per Bidang -->
+        <div id="panitiaStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <!-- Diisi via JavaScript -->
+        </div>
+
+        <!-- Tabel Daftar Pendaftar Lokal -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekap Pendaftar Lokal</h2>
+              <p class="text-xs text-slate-500">Klik "Detail" untuk meninjau jawaban lengkap pendaftar.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input
+                type="search"
+                id="searchApplicantInput"
+                oninput="renderApplicantsTable()"
+                placeholder="Cari nama atau NIM..."
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none"
+              />
+              <select
+                id="filterBidangSelect"
+                onchange="renderApplicantsTable()"
+                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none"
+              >
+                <option value="ALL">Semua Bidang (Pilihan 1)</option>
+                <option value="Sekretaris">Sekretaris</option>
+                <option value="Bendahara">Bendahara</option>
+                <option value="SOSMAG">SOSMAG</option>
+                <option value="EKOBIS">EKOBIS</option>
+                <option value="HUMAS">HUMAS</option>
+                <option value="KOMINFO">KOMINFO</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                  <th class="py-3 px-3.5 rounded-tl-xl">Pendaftar</th>
+                  <th class="py-3 px-3.5">NIM &amp; Angkatan</th>
+                  <th class="py-3 px-3.5">Bidang 1</th>
+                  <th class="py-3 px-3.5">Bidang 2</th>
+                  <th class="py-3 px-3.5">Komitmen</th>
+                  <th class="py-3 px-3.5 rounded-tr-xl text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="applicantsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Diisi via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Panel Detail Pendaftar Terpilih -->
+          <div id="applicantDetailCard" class="hidden mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 animate-fade-in">
+            <!-- Diisi via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Bagian Salin Struktur Pertanyaan -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Struktur Pertanyaan Formulir</h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Salin daftar pertanyaan terstruktur untuk kebutuhan dokumentasi panitia atau pembuatan form eksternal.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="copyGoogleFormStructure()"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Salin Struktur Pertanyaan</span>
+            </button>
+          </div>
+
+          <pre id="googleFormTemplatePre" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto max-h-80 leading-relaxed whitespace-pre-wrap"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200/80 py-5 mt-10 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>HIMADIGTA</strong> — Himpunan Mahasiswa Digital Talent • Bisnis Digital UNAIC</p>
+      <p>Penyimpanan lokal browser aktif untuk simulasi &amp; pengunduhan data.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIKA JAVASCRIPT APLIKASI ==================== -->
+  <script>
+    // Sandi khusus untuk membuka Mode Panitia
+    const PANITIA_PASSCODE = 'himadigtasukses123';
+    const ALL_DIVISIONS = ['Sekretaris', 'Bendahara', 'SOSMAG', 'EKOBIS', 'HUMAS', 'KOMINFO'];
+    const STORAGE_KEY_APPLICANTS = 'himadigta_oprec_applicants_v2';
+
+    // Pertanyaan khusus per bidang
+    const BIDANG_QUESTIONS = {
+      Sekretaris: {
+        label: 'Sekretaris',
+        subtitle: 'Administrasi, surat-menyurat, notulensi, & pengarsipan digital',
+        questions: [
+          {
+            id: 'sekretaris_q1',
+            label: 'Seberapa familiar kamu dengan pengelolaan dokumen, surat-menyurat, notulensi rapat, dan arsip digital (Google Docs, Spreadsheet, Drive)?',
+            placeholder: 'Jelaskan pengalaman atau tingkat kenyamananmu menggunakan tools administrasi & dokumen digital...',
+            type: 'textarea'
+          },
+          {
+            id: 'sekretaris_q2',
+            label: 'Jika ada dokumen penting atau notulensi rapat yang harus rapi dan cepat selesai, bagaimana cara kamu mengatur prioritas dan ketelitiannya?',
+            placeholder: 'Ceritakan langkah kerjamu agar dokumen akurat dan tepat waktu...',
+            type: 'textarea'
+          }
+        ]
+      },
+      Bendahara: {
+        label: 'Bendahara',
+        subtitle: 'Pengelolaan anggaran, kas/keuangan, & laporan pertanggungjawaban',
+        questions: [
+          {
+            id: 'bendahara_q1',
+            label: 'Bagaimana pengalaman atau pemahaman kamu dalam mencatat pemasukan/pengeluaran, menyusun anggaran, atau membuat laporan keuangan sederhana?',
+            placeholder: 'Ceritakan pengalaman mengelola keuangan pribadi, kepanitiaan, usaha, atau catatan di spreadsheet...',
+            type: 'textarea'
+          },
+          {
+            id: 'bendahara_q2',
+            label: 'Apa prinsip utama yang menurut kamu paling penting dalam mengelola keuangan organisasi mahasiswa?',
+            placeholder: 'Tuliskan prinsip transparansi, akuntabilitas, pencatatan, atau kontrol anggaran menurutmu...',
+            type: 'textarea'
+          }
+        ]
+      },
+      SOSMAG: {
+        label: 'SOSMAG',
+        subtitle: 'Pengabdian masyarakat, kepedulian sosial, & kolaborasi berdampak',
+        questions: [
+          {
+            id: 'sosmag_q1',
+            label: 'Menurut kamu, bentuk kegiatan sosial masyarakat seperti apa yang relevan dan berdampak untuk dijalankan oleh mahasiswa Bisnis Digital?',
+            placeholder: 'Contoh: literasi digital UMKM, edukasi keuangan/pemasaran digital, bakti sosial, dll...',
+            type: 'textarea'
+          },
+          {
+            id: 'sosmag_q2',
+            label: 'Ceritakan pengalaman atau ketertarikan kamu terlibat dalam kegiatan sosial, relawan, atau kerja bakti/pengabdian.',
+            placeholder: 'Bagikan pengalamanmu berinteraksi langsung dengan masyarakat atau komunitas...',
+            type: 'textarea'
+          }
+        ]
+      },
+      EKOBIS: {
+        label: 'EKOBIS',
+        subtitle: 'Kewirausahaan, dana usaha, & inisiatif bisnis digital mahasiswa',
+        questions: [
+          {
+            id: 'ekobis_q1',
+            label: 'Ide usaha, produk digital, atau program kewirausahaan apa yang menarik menurut kamu untuk dijalankan di lingkungan kampus/Bisnis Digital?',
+            placeholder: 'Tuliskan ide produk/jasa atau program dana usaha yang menurutmu potensial...',
+            type: 'textarea'
+          },
+          {
+            id: 'ekobis_q2',
+            label: 'Apakah kamu punya pengalaman jualan, marketing, manajemen proyek kecil, atau pengelolaan dana usaha? Jelaskan singkat.',
+            placeholder: 'Ceritakan pengalaman jualan online/offline, promosi, atau proyek bisnis kecilmu...',
+            type: 'textarea'
+          }
+        ]
+      },
+      HUMAS: {
+        label: 'HUMAS',
+        subtitle: 'Komunikasi eksternal & internal, jejaring, serta kemitraan',
+        questions: [
+          {
+            id: 'humas_q1',
+            label: 'Bagaimana cara kamu membangun komunikasi yang sopan, jelas, dan efektif saat menghubungi pihak internal kampus maupun pihak eksternal?',
+            placeholder: 'Jelaskan pendekatan komunikasi, etika, dan tindak lanjut (follow-up) yang biasa kamu lakukan...',
+            type: 'textarea'
+          },
+          {
+            id: 'humas_q2',
+            label: 'Menurut kamu, hubungan kerja sama seperti apa yang perlu dibangun HIMADIGTA dengan pihak internal maupun luar?',
+            placeholder: 'Contoh: kolaborasi antar-ormawa, dosen/prodi, komunitas digital, atau mitra industri/UMKM...',
+            type: 'textarea'
+          }
+        ]
+      },
+      KOMINFO: {
+        label: 'KOMINFO',
+        subtitle: 'Konten kreatif, desain visual, dokumentasi, & media sosial',
+        questions: [
+          {
+            id: 'kominfo_q1',
+            label: 'Kemampuan atau alat apa yang kamu kuasai di bidang konten, desain grafis, foto/video, copywriting, atau pengelolaan media sosial?',
+            placeholder: 'Contoh: Canva, Figma, Photoshop/Illustrator, CapCut/Premiere, fotografi, caption/copywriting, IG/TikTok...',
+            type: 'textarea'
+          },
+          {
+            id: 'kominfo_q2',
+            label: 'Tautan portofolio, contoh karya, atau akun media sosial (jika ada, cantumkan link Google Drive, Instagram, TikTok, atau Canva; jika belum ada, tulis "-").',
+            placeholder: 'Contoh: https://drive.google.com/... atau @akun_karya atau "-"',
+            type: 'text'
+          }
+        ]
+      }
+    };
+
+    // Data simulasi awal pendaftar untuk keperluan pengujian Mode Panitia
+    const DEFAULT_APPLICANTS = [
+      {
+        id: 'REG-101',
+        submittedAt: '10 Des 2026, 14:20',
+        namaLengkap: 'Aulia Rahmawati',
+        namaPanggilan: 'Aulia',
+        nim: '1030250012',
+        angkatanSemester: 'Angkatan 2025 / Semester 3',
+        whatsapp: '081228901122',
+        instagram: '@auliarahma.bd',
+        domisili: 'Cilacap (Kos / Kontrakan / Rumah)',
+        pilihanBidang1: 'KOMINFO',
+        pilihanBidang2: 'HUMAS',
+        alasanBidang: 'Senang membuat desain publikasi di Canva dan mengelola konten media sosial untuk menggaet antusiasme mahasiswa.',
+        motivasi: 'Ingin berkontribusi aktif mengembangkan citra digital HIMADIGTA sekaligus belajar berorganisasi di lingkungan Bisnis Digital.',
+        peranHimadigta: 'Menjadi wadah kolaborasi, pengembangan skill digital, dan penghubung mahasiswa Bisnis Digital dengan dunia industri.',
+        kesediaanWaktu: 'Ya, siap berkomitmen penuh',
+        kesibukanLain: 'Kuliah reguler dan anggota tim futsal fakultas.',
+        kelebihanPengembangan: 'Kelebihan: cepat beradaptasi dengan tools desain. Ingin mengembangkan: manajemen waktu saat deadline berdekatan.',
+        dynamicAnswers: {
+          kominfo_q1: 'Terbiasa menggunakan Canva, Figma dasar, CapCut untuk reels, serta menyusun caption informatif.',
+          kominfo_q2: 'https://www.canva.com/design/example-portofolio-aulia'
+        },
+        jadwalWawancara: 'Rabu pukul 15.30 - 17.00 WIB atau Kamis sore',
+        catatanTambahan: 'Siap mengikuti seluruh tahapan seleksi OPREC.',
+        pernyataanBenar: true
+      },
+      {
+        id: 'REG-102',
+        submittedAt: '11 Des 2026, 09:45',
+        namaLengkap: 'Bagas Satrio Nugroho',
+        namaPanggilan: 'Bagas',
+        nim: '1030250027',
+        angkatanSemester: 'Angkatan 2025 / Semester 3',
+        whatsapp: '085741229900',
+        instagram: '@bagassatrio_',
+        domisili: 'Cilacap (Kos / Kontrakan / Rumah)',
+        pilihanBidang1: 'EKOBIS',
+        pilihanBidang2: 'Bendahara',
+        alasanBidang: 'Tertarik mengelola unit usaha mahasiswa, pre-order produk digital/merchandise, dan riset peluang bisnis kampus.',
+        motivasi: 'Mempraktikkan ilmu Bisnis Digital secara nyata melalui program kerja kewirausahaan HIMADIGTA.',
+        peranHimadigta: 'Mendorong mental wirausaha adaptif dan memperluas relasi bisnis sejak semester awal.',
+        kesediaanWaktu: 'Ya, siap berkomitmen penuh',
+        kesibukanLain: 'Jualan kecil-kecilan produk thrift/aksesori secara daring.',
+        kelebihanPengembangan: 'Kelebihan: berani menawarkan produk dan menghitung margin. Ingin mengembangkan: public speaking saat presentasi.',
+        dynamicAnswers: {
+          ekobis_q1: 'Program katalog produk mahasiswa Bisnis Digital & workshop pembuatan produk digital/template.',
+          ekobis_q2: 'Pernah mengelola pre-order makanan ringan dan kaos kelas dengan pencatatan modal serta laba bersih.'
+        },
+        jadwalWawancara: 'Jumat pukul 14.00 - 16.30 WIB',
+        catatanTambahan: 'Berharap ada sesi sharing bisnis bersama alumni/praktisi.',
+        pernyataanBenar: true
+      },
+      {
+        id: 'REG-103',
+        submittedAt: '11 Des 2026, 19:10',
+        namaLengkap: 'Citra Maharani Putri',
+        namaPanggilan: 'Citra',
+        nim: '1030250034',
+        angkatanSemester: 'Angkatan 2025 / Semester 3',
+        whatsapp: '089655120044',
+        instagram: '@citramhrni',
+        domisili: 'Luar Cilacap (Sekitar Banyumas Raya)',
+        pilihanBidang1: 'Sekretaris',
+        pilihanBidang2: 'HUMAS',
+        alasanBidang: 'Terbiasa menyusun notulensi, merapikan dokumen drive, dan membuat format surat yang tertib.',
+        motivasi: 'Membantu tertib administrasi organisasi agar seluruh kegiatan HIMADIGTA terdokumentasi dengan baik.',
+        peranHimadigta: 'Menjadi rumah aspirasi dan penggerak kegiatan produktif mahasiswa Bisnis Digital UNAIC.',
+        kesediaanWaktu: 'Ya, dengan penyesuaian jadwal kuliah',
+        kesibukanLain: 'Kuliah dan membantu administrasi kegiatan keluarga.',
+        kelebihanPengembangan: 'Kelebihan: teliti pada detail teks dan format. Ingin mengembangkan: kecepatan merangkum rapat panjang.',
+        dynamicAnswers: {
+          sekretaris_q1: 'Sangat familiar dengan Google Docs, Google Sheets, penamaan folder Drive terstruktur, dan format surat.',
+          sekretaris_q2: 'Membuat poin keputusan rapat terlebih dahulu lalu merapikan detailnya maksimal 24 jam setelah rapat selesai.'
+        },
+        jadwalWawancara: 'Sabtu pukul 09.00 - 12.00 WIB',
+        catatanTambahan: '-',
+        pernyataanBenar: true
+      }
+    ];
+
+    let isPanitiaUnlocked = false;
+    let lastSubmittedRecord = null;
+
+    // ==================== INISIALISASI APLIKASI ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (!localStorage.getItem(STORAGE_KEY_APPLICANTS)) {
+          localStorage.setItem(STORAGE_KEY_APPLICANTS, JSON.stringify(DEFAULT_APPLICANTS));
+        }
+
+        renderDynamicQuestions('');
+
+        const form = document.getElementById('oprecForm');
+        form.addEventListener('input', () => {
+          updateLiveSummary();
+          updateProgressBar();
+        });
+        form.addEventListener('change', (e) => {
+          if (e.target && e.target.id === 'pilihanBidang1') {
+            renderDynamicQuestions(e.target.value);
+          }
+          updateLiveSummary();
+          updateProgressBar();
+        });
+        form.addEventListener('submit', handleFormSubmit);
+
+        updateLiveSummary();
+        updateProgressBar();
+        renderGoogleFormTemplate();
+        syncPanitiaLockUI();
+      } catch (err) {
+        console.error('Gagal menginisialisasi aplikasi:', err);
+        showToast('Terjadi kendala saat memuat aplikasi.', 'error');
+      }
+    });
+
+    // ==================== NAVIGASI & PERGANTIAN MODE ====================
+    function switchViewMode(mode) {
+      const viewPendaftar = document.getElementById('viewPendaftar');
+      const viewPanitia = document.getElementById('viewPanitia');
+      const tabPendaftar = document.getElementById('tabPendaftar');
+      const tabPanitia = document.getElementById('tabPanitia');
+
+      if (mode === 'panitia') {
+        viewPendaftar.classList.add('hidden');
+        viewPanitia.classList.remove('hidden');
+
+        tabPanitia.classList.add('bg-white', 'text-brand-700', 'shadow-xs');
+        tabPanitia.classList.remove('text-slate-600');
+        tabPanitia.setAttribute('aria-selected', 'true');
+
+        tabPendaftar.classList.remove('bg-white', 'text-brand-700', 'shadow-xs');
+        tabPendaftar.classList.add('text-slate-600');
+        tabPendaftar.setAttribute('aria-selected', 'false');
+
+        syncPanitiaLockUI();
+        if (isPanitiaUnlocked) {
+          renderPanitiaStats();
+          renderApplicantsTable();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        viewPanitia.classList.add('hidden');
+        viewPendaftar.classList.remove('hidden');
+
+        tabPendaftar.classList.add('bg-white', 'text-brand-700', 'shadow-xs');
+        tabPendaftar.classList.remove('text-slate-600');
+        tabPendaftar.setAttribute('aria-selected', 'true');
+
+        tabPanitia.classList.remove('bg-white', 'text-brand-700', 'shadow-xs');
+        tabPanitia.classList.add('text-slate-600');
+        tabPendaftar.setAttribute('aria-selected', 'false');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ==================== KUNCI & BUKA MODE PANITIA ====================
+    function syncPanitiaLockUI() {
+      const lockScreen = document.getElementById('panitiaLockScreen');
+      const unlockedContent = document.getElementById('panitiaUnlockedContent');
+      const headerIcon = document.getElementById('headerLockIcon');
+
+      if (isPanitiaUnlocked) {
+        lockScreen.classList.add('hidden');
+        unlockedContent.classList.remove('hidden');
+        if (headerIcon) {
+          headerIcon.classList.remove('text-slate-500');
+          headerIcon.classList.add('text-emerald-600');
+          headerIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />';
+        }
+      } else {
+        lockScreen.classList.remove('hidden');
+        unlockedContent.classList.add('hidden');
+        if (headerIcon) {
+          headerIcon.classList.remove('text-emerald-600');
+          headerIcon.classList.add('text-slate-500');
+          headerIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />';
+        }
+      }
+    }
+
+    function handleUnlockPanitia(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('panitiaPasswordInput');
+      const errorEl = document.getElementById('panitiaPasswordError');
+      const enteredPass = inputEl.value || '';
+
+      if (enteredPass === PANITIA_PASSCODE) {
+        isPanitiaUnlocked = true;
+        inputEl.value = '';
+        inputEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+        errorEl.classList.add('hidden');
+        syncPanitiaLockUI();
+        renderPanitiaStats();
+        renderApplicantsTable();
+        showToast('Mode Panitia berhasil dibuka.', 'success');
+      } else {
+        isPanitiaUnlocked = false;
+        inputEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
+        errorEl.textContent = !enteredPass.trim()
+          ? 'Sandi panitia wajib diisi terlebih dahulu.'
+          : 'Sandi panitia salah. Silakan coba lagi.';
+        errorEl.classList.remove('hidden');
+        inputEl.focus();
+        showToast('Sandi panitia tidak sesuai.', 'error');
+      }
+    }
+
+    function lockPanitiaMode() {
+      isPanitiaUnlocked = false;
+      const inputEl = document.getElementById('panitiaPasswordInput');
+      const errorEl = document.getElementById('panitiaPasswordError');
+      if (inputEl) {
+        inputEl.value = '';
+        inputEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+      }
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+      }
+      document.getElementById('applicantDetailCard').classList.add('hidden');
+      syncPanitiaLockUI();
+      showToast('Mode Panitia telah dikunci kembali.', 'info');
+    }
+
+    // ==================== PERTANYAAN DINAMIS SESUAI PILIHAN BIDANG 1 ====================
+    function renderDynamicQuestions(selectedDivision) {
+      const container = document.getElementById('dynamicQuestionsContent');
+      const badge = document.getElementById('activeBidangBadge');
+
+      if (!selectedDivision || !BIDANG_QUESTIONS[selectedDivision]) {
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+        badge.textContent = 'Menunggu Pilihan Bidang 1';
+
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-5 text-center">
+            <p class="text-sm font-semibold text-slate-700">Pilih <strong>Pilihan Bidang 1</strong> pada Bagian 2</p>
+            <p class="text-xs text-slate-500 mt-1">
+              Pertanyaan khusus bidang akan muncul otomatis sesuai pilihanmu.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const config = BIDANG_QUESTIONS[selectedDivision];
+      badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-50 text-accent-700 border border-accent-500/30';
+      badge.textContent = `Bidang: ${config.label}`;
+
+      const questionsHtml = config.questions.map((q, idx) => {
+        const inputEl = q.type === 'text'
+          ? `<input
+              type="text"
+              id="${q.id}"
+              name="${q.id}"
+              required
+              placeholder="${escapeHtml(q.placeholder)}"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />`
+          : `<textarea
+              id="${q.id}"
+              name="${q.id}"
+              rows="3"
+              required
+              placeholder="${escapeHtml(q.placeholder)}"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            ></textarea>`;
+
+        return `
+          <div>
+            <label for="${q.id}" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              ${idx + 1}. ${escapeHtml(q.label)} <span class="text-rose-600">*</span>
+            </label>
+            ${inputEl}
+            <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="mb-4 px-3.5 py-2.5 rounded-xl bg-brand-50/70 border border-brand-100 text-xs text-brand-900">
+          <strong>Fokus Bidang ${escapeHtml(config.label)}:</strong> ${escapeHtml(config.subtitle)}
+        </div>
+        <div class="space-y-4 animate-fade-in">
+          ${questionsHtml}
+        </div>
+      `;
+    }
+
+    // ==================== PENGAMBILAN & VALIDASI DATA FORMULIR ====================
+    function getFormData() {
+      const form = document.getElementById('oprecForm');
+      const fd = new FormData(form);
+      const pilihanBidang1 = (fd.get('pilihanBidang1') || '').trim();
+
+      const dynamicAnswers = {};
+      if (pilihanBidang1 && BIDANG_QUESTIONS[pilihanBidang1]) {
+        BIDANG_QUESTIONS[pilihanBidang1].questions.forEach((q) => {
+          dynamicAnswers[q.id] = (fd.get(q.id) || '').trim();
+        });
+      }
+
+      return {
+        namaLengkap: (fd.get('namaLengkap') || '').trim(),
+        namaPanggilan: (fd.get('namaPanggilan') || '').trim(),
+        nim: (fd.get('nim') || '').trim(),
+        angkatanSemester: (fd.get('angkatanSemester') || '').trim(),
+        whatsapp: (fd.get('whatsapp') || '').trim(),
+        instagram: (fd.get('instagram') || '').trim(),
+        domisili: (fd.get('domisili') || '').trim(),
+        pilihanBidang1,
+        pilihanBidang2: (fd.get('pilihanBidang2') || '').trim(),
+        alasanBidang: (fd.get('alasanBidang') || '').trim(),
+        motivasi: (fd.get('motivasi') || '').trim(),
+        peranHimadigta: (fd.get('peranHimadigta') || '').trim(),
+        kesediaanWaktu: (fd.get('kesediaanWaktu') || '').trim(),
+        kesibukanLain: (fd.get('kesibukanLain') || '').trim(),
+        kelebihanPengembangan: (fd.get('kelebihanPengembangan') || '').trim(),
+        dynamicAnswers,
+        jadwalWawancara: (fd.get('jadwalWawancara') || '').trim(),
+        catatanTambahan: (fd.get('catatanTambahan') || '').trim(),
+        pernyataanBenar: form.querySelector('#pernyataanBenar').checked
+      };
+    }
+
+    function validateFormData(data) {
+      clearAllErrors();
+      let isValid = true;
+      let firstErrorEl = null;
+
+      const requiredFields = [
+        { id: 'namaLengkap', val: data.namaLengkap, msg: 'Nama lengkap wajib diisi.' },
+        { id: 'namaPanggilan', val: data.namaPanggilan, msg: 'Nama panggilan wajib diisi.' },
+        { id: 'nim', val: data.nim, msg: 'NIM wajib diisi.' },
+        { id: 'angkatanSemester', val: data.angkatanSemester, msg: 'Angkatan / semester wajib diisi.' },
+        { id: 'whatsapp', val: data.whatsapp, msg: 'Nomor WhatsApp aktif wajib diisi.' },
+        { id: 'domisili', val: data.domisili, msg: 'Pilih domisili saat ini.' },
+        { id: 'pilihanBidang1', val: data.pilihanBidang1, msg: 'Pilihan Bidang 1 wajib dipilih.' },
+        { id: 'alasanBidang', val: data.alasanBidang, msg: 'Alasan memilih bidang wajib diisi.' },
+        { id: 'motivasi', val: data.motivasi, msg: 'Motivasi mendaftar wajib diisi.' },
+        { id: 'peranHimadigta', val: data.peranHimadigta, msg: 'Pendapat mengenai peran HIMADIGTA wajib diisi.' },
+        { id: 'kesibukanLain', val: data.kesibukanLain, msg: 'Informasi kesibukan/organisasi lain wajib diisi.' },
+        { id: 'kelebihanPengembangan', val: data.kelebihanPengembangan, msg: 'Kelebihan dan hal yang ingin dikembangkan wajib diisi.' },
+        { id: 'jadwalWawancara', val: data.jadwalWawancara, msg: 'Jadwal luang wawancara wajib diisi.' }
+      ];
+
+      for (const item of requiredFields) {
+        if (!item.val) {
+          isValid = false;
+          const el = document.getElementById(item.id);
+          setFieldError(el, item.msg);
+          if (!firstErrorEl) firstErrorEl = el;
+        }
+      }
+
+      if (!data.kesediaanWaktu) {
+        isValid = false;
+        const radioErr = document.querySelector('[data-radio-error="kesediaanWaktu"]');
+        if (radioErr) {
+          radioErr.textContent = 'Pilih salah satu opsi kesediaan meluangkan waktu.';
+          radioErr.classList.remove('hidden');
+        }
+        if (!firstErrorEl) firstErrorEl = document.getElementById('kesediaanGroup');
+      }
+
+      if (data.pilihanBidang1 && BIDANG_QUESTIONS[data.pilihanBidang1]) {
+        BIDANG_QUESTIONS[data.pilihanBidang1].questions.forEach((q) => {
+          const ans = (data.dynamicAnswers[q.id] || '').trim();
+          if (!ans) {
+            isValid = false;
+            const el = document.getElementById(q.id);
+            setFieldError(el, 'Pertanyaan khusus bidang ini wajib dijawab.');
+            if (!firstErrorEl) firstErrorEl = el;
+          }
+        });
+      }
+
+      if (!data.pernyataanBenar) {
+        isValid = false;
+        const cb = document.getElementById('pernyataanBenar');
+        const msgEl = cb.closest('div').querySelector('.error-msg');
+        if (msgEl) {
+          msgEl.textContent = 'Centang pernyataan kebenaran data sebelum mengirim.';
+          msgEl.classList.remove('hidden');
+        }
+        if (!firstErrorEl) firstErrorEl = cb;
+      }
+
+      if (!isValid && firstErrorEl) {
+        firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Periksa kembali kolom wajib yang belum terisi.', 'error');
+      }
+
+      return isValid;
+    }
+
+    function setFieldError(inputEl, message) {
+      if (!inputEl) return;
+      inputEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
+      const errorP = inputEl.parentElement.querySelector('.error-msg');
+      if (errorP) {
+        errorP.textContent = message;
+        errorP.classList.remove('hidden');
+      }
+    }
+
+    function clearAllErrors() {
+      document.querySelectorAll('.error-msg').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+      document.querySelectorAll('#oprecForm input, #oprecForm select, #oprecForm textarea').forEach((el) => {
+        el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+      });
+    }
+
+    // ==================== SUBMIT & KARTU RINGKASAN PENDAFTARAN ====================
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const data = getFormData();
+      if (!validateFormData(data)) return;
+
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }) + ', ' + now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const record = {
+        id: 'HMD-' + String(Math.floor(1000 + Math.random() * 9000)),
+        submittedAt: formattedDate,
+        ...data
+      };
+
+      lastSubmittedRecord = record;
+
+      try {
+        const list = getStoredApplicants();
+        list.unshift(record);
+        localStorage.setItem(STORAGE_KEY_APPLICANTS, JSON.stringify(list));
+        if (isPanitiaUnlocked) {
+          renderPanitiaStats();
+          renderApplicantsTable();
+        }
+      } catch (err) {
+        console.error('Gagal menyimpan data ke LocalStorage:', err);
+      }
+
+      renderSubmittedSummaryCard(record);
+      updateLiveSummary();
+      showToast('Pendaftaran berhasil diringkas! Bukti pendaftaran tersedia di bagian atas.', 'success');
+
+      const card = document.getElementById('submittedSummaryCard');
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderSubmittedSummaryCard(record) {
+      const card = document.getElementById('submittedSummaryCard');
+      if (!card || !record) return;
+
+      const divConfig = BIDANG_QUESTIONS[record.pilihanBidang1];
+      let dynRows = '';
+      if (divConfig) {
+        dynRows = divConfig.questions.map((q, idx) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-600">${idx + 1}. ${escapeHtml(q.label)}</div>
+            <div class="text-sm text-slate-900 mt-1">${escapeHtml(record.dynamicAnswers?.[q.id] || '-')}</div>
+          </div>
+        `).join('');
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Ringkasan Pendaftaran Terbentuk • Kode: ${escapeHtml(record.id)}</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              Terima Kasih, ${escapeHtml(record.namaLengkap)}!
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Dicatat pada ${escapeHtml(record.submittedAt)} • Prodi Bisnis Digital UNAIC
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button
+              type="button"
+              onclick="downloadSubmittedSummaryTXT()"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Unduh Bukti (.TXT)</span>
+            </button>
+            <button
+              type="button"
+              onclick="downloadSubmittedSummaryJSON()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+            >
+              Unduh JSON
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+            >
+              Cetak
+            </button>
+            <button
+              type="button"
+              onclick="dismissSubmittedCard()"
+              class="px-3 py-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Data Pendaftar</div>
+            <p><span class="text-slate-500">Nama Lengkap:</span> <strong class="text-slate-900">${escapeHtml(record.namaLengkap)}</strong> (${escapeHtml(record.namaPanggilan)})</p>
+            <p><span class="text-slate-500">NIM:</span> <strong class="text-slate-900">${escapeHtml(record.nim)}</strong></p>
+            <p><span class="text-slate-500">Angkatan / Semester:</span> ${escapeHtml(record.angkatanSemester)}</p>
+            <p><span class="text-slate-500">WhatsApp:</span> ${escapeHtml(record.whatsapp)}</p>
+            <p><span class="text-slate-500">Instagram / Medsos:</span> ${escapeHtml(record.instagram || '-')}</p>
+            <p><span class="text-slate-500">Domisili:</span> ${escapeHtml(record.domisili)}</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-50/50 border border-brand-200/70 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-brand-800 mb-1">Pilihan Bidang &amp; Wawancara</div>
+            <p><span class="text-slate-600">Pilihan Bidang 1:</span> <strong class="text-brand-700">${escapeHtml(record.pilihanBidang1)}</strong></p>
+            <p><span class="text-slate-600">Pilihan Bidang 2:</span> ${escapeHtml(record.pilihanBidang2 || 'Tidak ada')}</p>
+            <p><span class="text-slate-600">Komitmen Waktu:</span> ${escapeHtml(record.kesediaanWaktu)}</p>
+            <p><span class="text-slate-600">Jadwal Wawancara:</span> <strong class="text-slate-900">${escapeHtml(record.jadwalWawancara)}</strong></p>
+            <p><span class="text-slate-600">Catatan Tambahan:</span> ${escapeHtml(record.catatanTambahan || '-')}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500">Alasan Memilih Bidang</div>
+            <div class="text-slate-900 mt-1">${escapeHtml(record.alasanBidang)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500">Motivasi &amp; Peran HIMADIGTA</div>
+            <div class="text-slate-900 mt-1"><strong>Motivasi:</strong> ${escapeHtml(record.motivasi)}</div>
+            <div class="text-slate-900 mt-1"><strong>Peran HIMADIGTA:</strong> ${escapeHtml(record.peranHimadigta)}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500">Kesibukan Lain, Kelebihan &amp; Pengembangan</div>
+            <div class="text-slate-900 mt-1"><strong>Kesibukan Lain:</strong> ${escapeHtml(record.kesibukanLain)}</div>
+            <div class="text-slate-900 mt-1"><strong>Kelebihan &amp; Pengembangan:</strong> ${escapeHtml(record.kelebihanPengembangan)}</div>
+          </div>
+          ${dynRows}
+        </div>
+      `;
+
+      card.classList.remove('hidden');
+    }
+
+    function dismissSubmittedCard() {
+      const card = document.getElementById('submittedSummaryCard');
+      if (card) {
+        card.classList.add('hidden');
+      }
+    }
+
+    function resetFormWithToast() {
+      const form = document.getElementById('oprecForm');
+      form.reset();
+      clearAllErrors();
+      lastSubmittedRecord = null;
+      dismissSubmittedCard();
+      renderDynamicQuestions('');
+      updateProgressBar();
+      updateLiveSummary();
+      showToast('Formulir telah direset.', 'info');
+    }
+
+    // ==================== PROGRES & DRAF RINGKASAN ====================
+    function updateProgressBar() {
+      const data = getFormData();
+      const checks = [
+        Boolean(data.namaLengkap),
+        Boolean(data.namaPanggilan),
+        Boolean(data.nim),
+        Boolean(data.angkatanSemester),
+        Boolean(data.whatsapp),
+        Boolean(data.domisili),
+        Boolean(data.pilihanBidang1),
+        Boolean(data.alasanBidang),
+        Boolean(data.motivasi),
+        Boolean(data.peranHimadigta),
+        Boolean(data.kesediaanWaktu),
+        Boolean(data.kesibukanLain),
+        Boolean(data.kelebihanPengembangan),
+        Boolean(data.jadwalWawancara),
+        Boolean(data.pernyataanBenar)
+      ];
+
+      if (data.pilihanBidang1 && BIDANG_QUESTIONS[data.pilihanBidang1]) {
+        BIDANG_QUESTIONS[data.pilihanBidang1].questions.forEach((q) => {
+          checks.push(Boolean((data.dynamicAnswers[q.id] || '').trim()));
+        });
+      }
+
+      const done = checks.filter(Boolean).length;
+      const total = checks.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressLabel').textContent = `Progres Pengisian: ${pct}%`;
+      document.getElementById('progressCount').textContent = `${done} / ${total} kolom wajib terisi`;
+    }
+
+    function updateLiveSummary() {
+      const data = getFormData();
+      const box = document.getElementById('liveSummaryBox');
+      const badge = document.getElementById('draftStatusBadge');
+
+      if (lastSubmittedRecord) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = 'Terkirim';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80';
+        badge.textContent = 'Draf';
+      }
+
+      const placeholder = '<span class="text-slate-400 italic">Belum diisi</span>';
+      box.innerHTML = `
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Nama:</span> <strong class="text-slate-900 text-right">${data.namaLengkap ? escapeHtml(data.namaLengkap) : placeholder}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">NIM:</span> <span class="text-slate-900 text-right">${data.nim ? escapeHtml(data.nim) : placeholder}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Bidang 1:</span> <strong class="text-brand-700 text-right">${data.pilihanBidang1 ? escapeHtml(data.pilihanBidang1) : placeholder}</strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Bidang 2:</span> <span class="text-slate-800 text-right">${data.pilihanBidang2 ? escapeHtml(data.pilihanBidang2) : '<span class="text-slate-400">-</span>'}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Wawancara:</span> <span class="text-slate-800 text-right">${data.jadwalWawancara ? escapeHtml(data.jadwalWawancara) : placeholder}</span></div>
+      `;
+    }
+
+    // ==================== UNDUH & EKSPOR DATA ====================
+    function buildRecordPlainText(rec) {
+      const lines = [
+        '========================================================',
+        'BUKTI RINGKASAN PENDAFTARAN OPREC ANGGOTA HIMADIGTA',
+        'Himpunan Mahasiswa Digital Talent - Bisnis Digital UNAIC',
+        '========================================================',
+        `Kode Registrasi   : ${rec.id || '-'}`,
+        `Waktu Pencatatan  : ${rec.submittedAt || '-'}`,
+        '',
+        '[IDENTITAS & KONTAK]',
+        `Nama Lengkap      : ${rec.namaLengkap || '-'}`,
+        `Nama Panggilan    : ${rec.namaPanggilan || '-'}`,
+        `NIM               : ${rec.nim || '-'}`,
+        `Angkatan/Semester : ${rec.angkatanSemester || '-'}`,
+        `No. WhatsApp      : ${rec.whatsapp || '-'}`,
+        `IG / Medsos       : ${rec.instagram || '-'}`,
+        `Domisili          : ${rec.domisili || '-'}`,
+        '',
+        '[PILIHAN BIDANG]',
+        `Pilihan Bidang 1  : ${rec.pilihanBidang1 || '-'}`,
+        `Pilihan Bidang 2  : ${rec.pilihanBidang2 || 'Tidak ada'}`,
+        `Alasan Memilih    : ${rec.alasanBidang || '-'}`,
+        '',
+        '[PERTANYAAN UMUM & KOMITMEN]',
+        `Motivasi          : ${rec.motivasi || '-'}`,
+        `Peran HIMADIGTA   : ${rec.peranHimadigta || '-'}`,
+        `Komitmen Waktu    : ${rec.kesediaanWaktu || '-'}`,
+        `Kesibukan Lain    : ${rec.kesibukanLain || '-'}`,
+        `Kelebihan & Dev.  : ${rec.kelebihanPengembangan || '-'}`
+      ];
+
+      if (rec.pilihanBidang1 && BIDANG_QUESTIONS[rec.pilihanBidang1]) {
+        lines.push('', `[PERTANYAAN KHUSUS BIDANG: ${BIDANG_QUESTIONS[rec.pilihanBidang1].label}]`);
+        BIDANG_QUESTIONS[rec.pilihanBidang1].questions.forEach((q, idx) => {
+          lines.push(`${idx + 1}. ${q.label}`);
+          lines.push(`   Jawaban: ${rec.dynamicAnswers?.[q.id] || '-'}`);
+        });
+      }
+
+      lines.push(
+        '',
+        '[WAWANCARA & PERSETUJUAN]',
+        `Jadwal Wawancara  : ${rec.jadwalWawancara || '-'}`,
+        `Catatan Tambahan  : ${rec.catatanTambahan || '-'}`,
+        `Pernyataan Data   : ${rec.pernyataanBenar ? 'Disetujui' : 'Belum disetujui'}`
+      );
+
+      return lines.join('\n');
+    }
+
+    function downloadSubmittedSummaryTXT() {
+      const rec = lastSubmittedRecord || { id: 'DRAF', submittedAt: new Date().toLocaleString('id-ID'), ...getFormData() };
+      const safeNim = (rec.nim || 'pendaftar').replace(/[^a-zA-Z0-9_-]/g, '_');
+      triggerDownload(
+        buildRecordPlainText(rec),
+        `bukti-oprec-himadigta-${safeNim}.txt`,
+        'text/plain;charset=utf-8'
+      );
+      showToast('Berkas bukti pendaftaran (.TXT) berhasil diunduh.', 'success');
+    }
+
+    function downloadSubmittedSummaryJSON() {
+      const rec = lastSubmittedRecord || { id: 'DRAF', submittedAt: new Date().toLocaleString('id-ID'), ...getFormData() };
+      const safeNim = (rec.nim || 'pendaftar').replace(/[^a-zA-Z0-9_-]/g, '_');
+      triggerDownload(
+        JSON.stringify({
+          organisasi: 'HIMADIGTA (Himpunan Mahasiswa Digital Talent)',
+          programStudi: 'Bisnis Digital - UNAIC',
+          ringkasanPendaftaran: rec
+        }, null, 2),
+        `bukti-oprec-himadigta-${safeNim}.json`,
+        'application/json;charset=utf-8'
+      );
+      showToast('Berkas ringkasan (.JSON) berhasil diunduh.', 'success');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function copyTextToClipboard(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast(successMessage || 'Berhasil disalin ke papan klip!', 'success');
+        } else {
+          showToast('Gagal menyalin teks secara otomatis.', 'error');
+        }
+      } catch (err) {
+        console.error('Gagal menyalin teks:', err);
+        showToast('Tidak dapat menyalin teks pada perangkat ini.', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // ==================== FUNGSI REKAP & EKSPOR MODE PANITIA ====================
+    function getStoredApplicants() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_APPLICANTS);
+        if (!raw) return [...DEFAULT_APPLICANTS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_APPLICANTS];
+      } catch (err) {
+        console.error('Gagal membaca data pendaftar:', err);
+        return [...DEFAULT_APPLICANTS];
+      }
+    }
+
+    function restoreDefaultApplicants() {
+      localStorage.setItem(STORAGE_KEY_APPLICANTS, JSON.stringify(DEFAULT_APPLICANTS));
+      document.getElementById('applicantDetailCard').classList.add('hidden');
+      renderPanitiaStats();
+      renderApplicantsTable();
+      showToast('Data rekap awal telah dipulihkan.', 'info');
+    }
+
+    function renderPanitiaStats() {
+      const list = getStoredApplicants();
+      const statsGrid = document.getElementById('panitiaStatsGrid');
+
+      statsGrid.innerHTML = ALL_DIVISIONS.map((divName) => {
+        const count = list.filter((item) => item.pilihanBidang1 === divName).length;
+        return `
+          <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">${escapeHtml(divName)}</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${count}</div>
+            <div class="text-[11px] text-slate-400">Pilihan 1</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderApplicantsTable() {
+      const list = getStoredApplicants();
+      const query = (document.getElementById('searchApplicantInput')?.value || '').trim().toLowerCase();
+      const filterDiv = document.getElementById('filterBidangSelect')?.value || 'ALL';
+      const tbody = document.getElementById('applicantsTableBody');
+
+      const filtered = list.filter((item) => {
+        const matchesDiv = filterDiv === 'ALL' || item.pilihanBidang1 === filterDiv;
+        const matchesQuery =
+          !query ||
+          (item.namaLengkap || '').toLowerCase().includes(query) ||
+          (item.nim || '').toLowerCase().includes(query) ||
+          (item.namaPanggilan || '').toLowerCase().includes(query);
+        return matchesDiv && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-slate-500 text-sm">
+              Tidak ada data pendaftar yang sesuai dengan filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-3.5">
+            <div class="font-semibold text-slate-900">${escapeHtml(item.namaLengkap)}</div>
+            <div class="text-xs text-slate-400">${escapeHtml(item.submittedAt || '-')}</div>
+          </td>
+          <td class="py-3 px-3.5">
+            <div class="font-medium text-slate-800">${escapeHtml(item.nim)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(item.angkatanSemester)}</div>
+          </td>
+          <td class="py-3 px-3.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200/70">
+              ${escapeHtml(item.pilihanBidang1)}
+            </span>
+          </td>
+          <td class="py-3 px-3.5 text-slate-600">
+            ${item.pilihanBidang2 ? escapeHtml(item.pilihanBidang2) : '<span class="text-slate-400">-</span>'}
+          </td>
+          <td class="py-3 px-3.5 text-xs text-slate-700">
+            ${escapeHtml(item.kesediaanWaktu)}
+          </td>
+          <td class="py-3 px-3.5 text-right">
+            <button
+              type="button"
+              onclick="showApplicantDetail('${escapeHtml(item.id)}')"
+              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+            >
+              Detail
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showApplicantDetail(id) {
+      const list = getStoredApplicants();
+      const item = list.find((x) => x.id === id);
+      const card = document.getElementById('applicantDetailCard');
+      if (!item || !card) return;
+
+      const divConfig = BIDANG_QUESTIONS[item.pilihanBidang1];
+      let dynHtml = '';
+      if (divConfig) {
+        dynHtml = `
+          <div class="mt-3 pt-3 border-t border-slate-200">
+            <div class="text-xs font-bold text-accent-700 mb-1.5">Jawaban Khusus Bidang: ${escapeHtml(divConfig.label)}</div>
+            <div class="space-y-1.5 text-xs text-slate-700">
+              ${divConfig.questions.map((q, idx) => `
+                <div>
+                  <span class="font-semibold">${idx + 1}. ${escapeHtml(q.label)}:</span>
+                  <span>${escapeHtml(item.dynamicAnswers?.[q.id] || '-')}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <span class="text-xs font-semibold text-brand-700">ID: ${escapeHtml(item.id)} • ${escapeHtml(item.submittedAt || '')}</span>
+            <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.namaLengkap)} (${escapeHtml(item.namaPanggilan)})</h3>
+            <p class="text-xs text-slate-500">NIM ${escapeHtml(item.nim)} • ${escapeHtml(item.angkatanSemester)} • WA: ${escapeHtml(item.whatsapp)} • Domisili: ${escapeHtml(item.domisili)}</p>
+          </div>
+          <button
+            type="button"
+            onclick="document.getElementById('applicantDetailCard').classList.add('hidden')"
+            class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-200/60"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
+          <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1">
+            <p><strong class="text-slate-900">Bidang 1:</strong> ${escapeHtml(item.pilihanBidang1)} | <strong class="text-slate-900">Bidang 2:</strong> ${escapeHtml(item.pilihanBidang2 || '-')}</p>
+            <p><strong class="text-slate-900">Alasan Bidang:</strong> ${escapeHtml(item.alasanBidang)}</p>
+            <p><strong class="text-slate-900">Motivasi:</strong> ${escapeHtml(item.motivasi)}</p>
+            <p><strong class="text-slate-900">Peran HIMADIGTA:</strong> ${escapeHtml(item.peranHimadigta)}</p>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1">
+            <p><strong class="text-slate-900">Kesibukan Lain:</strong> ${escapeHtml(item.kesibukanLain)}</p>
+            <p><strong class="text-slate-900">Kelebihan &amp; Pengembangan:</strong> ${escapeHtml(item.kelebihanPengembangan)}</p>
+            <p><strong class="text-slate-900">Jadwal Wawancara:</strong> ${escapeHtml(item.jadwalWawancara)}</p>
+            <p><strong class="text-slate-900">Catatan:</strong> ${escapeHtml(item.catatanTambahan || '-')}</p>
+          </div>
+        </div>
+        ${dynHtml}
+      `;
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function exportAllApplicantsJSON() {
+      const list = getStoredApplicants();
+      triggerDownload(
+        JSON.stringify({
+          organisasi: 'HIMADIGTA (Himpunan Mahasiswa Digital Talent)',
+          programStudi: 'Bisnis Digital - UNAIC',
+          dieksportPada: new Date().toISOString(),
+          totalPendaftar: list.length,
+          pendaftar: list
+        }, null, 2),
+        'rekap-pendaftar-himadigta-unaic.json',
+        'application/json;charset=utf-8'
+      );
+      showToast(`Rekap ${list.length} pendaftar berhasil diekspor (JSON).`, 'success');
+    }
+
+    function escapeCsvCell(val) {
+      const str = String(val ?? '');
+      const escaped = str.replace(/"/g, '""');
+      return `"${escaped}"`;
+    }
+
+    function exportAllApplicantsCSV() {
+      const list = getStoredApplicants();
+      if (!list.length) {
+        showToast('Tidak ada data pendaftar untuk diekspor.', 'info');
+        return;
+      }
+
+      const headers = [
+        'ID', 'Waktu Daftar', 'Nama Lengkap', 'Nama Panggilan', 'NIM',
+        'Angkatan/Semester', 'No WhatsApp', 'IG/Medsos', 'Domisili',
+        'Pilihan Bidang 1', 'Pilihan Bidang 2', 'Alasan Bidang',
+        'Motivasi', 'Peran HIMADIGTA', 'Kesediaan Waktu',
+        'Kesibukan Lain', 'Kelebihan & Pengembangan', 'Jadwal Wawancara',
+        'Catatan Tambahan'
+      ];
+
+      const rows = list.map((item) => [
+        item.id, item.submittedAt, item.namaLengkap, item.namaPanggilan, item.nim,
+        item.angkatanSemester, item.whatsapp, item.instagram, item.domisili,
+        item.pilihanBidang1, item.pilihanBidang2, item.alasanBidang,
+        item.motivasi, item.peranHimadigta, item.kesediaanWaktu,
+        item.kesibukanLain, item.kelebihanPengembangan, item.jadwalWawancara,
+        item.catatanTambahan
+      ]);
+
+      const csv = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n');
+      triggerDownload(csv, 'rekap-pendaftar-himadigta-unaic.csv', 'text/csv;charset=utf-8;');
+      showToast(`Rekap ${list.length} pendaftar berhasil diekspor (CSV).`, 'success');
+    }
+
+    function buildGoogleFormStructureText() {
+      const lines = [
+        'STRUKTUR PERTANYAAN OPREC ANGGOTA HIMADIGTA (BISNIS DIGITAL UNAIC)',
+        'Pilihan Bidang: Sekretaris, Bendahara, SOSMAG, EKOBIS, HUMAS, KOMINFO',
+        '',
+        '1. IDENTITAS & KONTAK PENDAFTAR',
+        '- Nama Lengkap',
+        '- Nama Panggilan',
+        '- NIM',
+        '- Angkatan / Semester',
+        '- Nomor WhatsApp Aktif',
+        '- Username Instagram / Media Sosial',
+        '- Domisili Saat Ini',
+        '',
+        '2. PILIHAN BIDANG',
+        '- Pilihan Bidang 1 (Sekretaris, Bendahara, SOSMAG, EKOBIS, HUMAS, KOMINFO)',
+        '- Pilihan Bidang 2 (Opsional)',
+        '- Alasan Memilih Bidang 1 (dan Bidang 2 jika dipilih)',
+        '',
+        '3. PERTANYAAN UMUM & KOMITMEN',
+        '- Motivasi utama mendaftar menjadi anggota HIMADIGTA',
+        '- Peran HIMADIGTA bagi mahasiswa Bisnis Digital UNAIC',
+        '- Kesediaan meluangkan waktu untuk rapat, koordinasi, dan pelaksanaan program kerja',
+        '- Kegiatan, organisasi, kepanitiaan, atau kesibukan lain saat ini',
+        '- Kelebihan diri dan hal yang masih ingin dikembangkan',
+        '',
+        '4. PERTANYAAN KHUSUS PER BIDANG'
+      ];
+
+      ALL_DIVISIONS.forEach((divKey) => {
+        const cfg = BIDANG_QUESTIONS[divKey];
+        lines.push(`[${cfg.label}]`);
+        cfg.questions.forEach((q, idx) => {
+          lines.push(`  ${idx + 1}. ${q.label}`);
+        });
+      });
+
+      lines.push(
+        '',
+        '5. JADWAL WAWANCARA & PERSETUJUAN',
+        '- Jadwal Luang untuk Wawancara',
+        '- Pesan, Harapan, atau Catatan Tambahan',
+        '- Pernyataan Kebenaran Data'
+      );
+
+      return lines.join('\n');
+    }
+
+    function renderGoogleFormTemplate() {
+      const pre = document.getElementById('googleFormTemplatePre');
+      if (pre) {
+        pre.textContent = buildGoogleFormStructureText();
+      }
+    }
+
+    function copyGoogleFormStructure() {
+      copyTextToClipboard(
+        buildGoogleFormStructureText(),
+        'Struktur pertanyaan berhasil disalin ke papan klip!'
+      );
+    }
+
+    // ==================== UTILITAS KEAMANAN & NOTIFIKASI ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto animate-fade-in rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg ${palette[type] || palette.info}`;
+      toast.textContent = message;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
