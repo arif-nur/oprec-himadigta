@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { getPool, sendJson, requireMethod, consumeRateLimit } = require('../lib/db');
-const { validateApplication } = require('../lib/validation');
+const { validateApplication, validateRegistrationPeriod } = require('../lib/validation');
 
 function clean(value, maxLength) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
@@ -8,6 +8,9 @@ function clean(value, maxLength) {
 
 module.exports = async function applications(req, res) {
   if (!requireMethod(req, res, 'POST')) return;
+
+  const periodError = validateRegistrationPeriod();
+  if (periodError) return sendJson(res, 403, { error: periodError });
 
   const invalid = validateApplication(req.body);
   if (invalid) return sendJson(res, 400, { error: invalid });
