@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { DIVISIONS, DIVISION_QUESTIONS, validateApplication } = require('../lib/validation');
+const { DIVISIONS, DIVISION_QUESTIONS, validateRegistrationPeriod, validateApplication } = require('../lib/validation');
 
 function validApplication(division) {
   return {
@@ -68,4 +68,11 @@ test('rejects oversized fields and a missing required identity field', () => {
   const missing = validApplication('HUMAS');
   missing.nim = ' ';
   assert.match(validateApplication(missing), /nim wajib/i);
+});
+
+test('enforces registration period between 17 and 21 December 2026 WIB', () => {
+  assert.match(validateRegistrationPeriod(new Date('2026-12-16T23:59:59+07:00')), /17 Desember 2026/i);
+  assert.equal(validateRegistrationPeriod(new Date('2026-12-17T00:00:00+07:00')), null);
+  assert.equal(validateRegistrationPeriod(new Date('2026-12-21T23:59:59+07:00')), null);
+  assert.match(validateRegistrationPeriod(new Date('2026-12-22T00:00:00+07:00')), /21 Desember 2026/i);
 });
