@@ -1,4 +1,6 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/api/admin/:route(selection|interviews|interview-info|scores|stats|announcement|activity|users|export-xlsx)",
