@@ -1,0 +1,13 @@
+{
+  "name": "oprec-himadigta",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "check": "node --check api/applications.js && node --check api/status.js && node --check api/admin/login.js && node --check api/admin/applicants.js && node --check api/admin/export-xlsx.js && node --check api/admin/selection.js && node --check api/admin/interviews.js && node --check api/admin/scores.js && node --check api/admin/stats.js && node --check api/admin/announcement.js && node --check api/admin/activity.js && node --check api/admin/users.js && node --check lib/db.js && node --check lib/security.js && node --check lib/validation.js && node --check lib/xlsx.js && node --check lib/local-archive.js && node scripts/check-html.js",
+    "test": "node --test",
+    "create-admin": "node scripts/create-admin.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

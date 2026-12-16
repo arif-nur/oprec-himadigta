@@ -2,7 +2,7 @@
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Open Recruitment Anggota HIMADIGTA — Bisnis Digital UNAIC</title>
   <!-- Memuat Tailwind CSS untuk tata letak responsif dan utilitas visual -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -41,6 +41,32 @@
     };
   </script>
   <style>
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body > header {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    #toastContainer {
+      width: calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+      right: calc(1rem + env(safe-area-inset-right));
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+
+    @media (max-width: 639px) {
+      #viewPendaftar input,
+      #viewPendaftar select,
+      #viewPendaftar textarea,
+      #viewPanitia input,
+      #viewPanitia select,
+      #viewPanitia textarea {
+        font-size: 16px;
+      }
+    }
+
     /* Transisi halus untuk bagian dinamis, kartu ringkasan, dan notifikasi toast */
     @keyframes fadeSlideIn {
       from {
@@ -176,7 +202,7 @@
         <div class="mt-6 pt-5 border-t border-white/15 relative z-10 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
             <span class="font-semibold text-white" id="progressLabel">Progres Pengisian: 0%</span>
-            <span class="text-brand-100" id="progressCount">0 / 15 kolom wajib terisi</span>
+            <span class="text-brand-100" id="progressCount">0 kolom wajib terisi</span>
           </div>
           <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
             <div id="progressBar" class="h-full bg-accent-500 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -207,6 +233,46 @@
           </div>
         </div>
       </div>
+
+      <section id="interviewEventInfo" class="mb-6 rounded-2xl border border-brand-200 bg-white p-5 shadow-xs sm:p-6" aria-labelledby="interviewEventTitle">
+        <div class="flex items-start gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="interviewEventTitle" class="text-lg font-bold text-slate-900">Informasi Tahap Wawancara</h2>
+            <p class="mt-1 text-sm text-slate-600">Informasi resmi untuk peserta Open Recruitment HIMADIGTA.</p>
+            <dl class="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              <div><dt class="font-semibold text-slate-700">Tanggal</dt><dd id="publicInterviewDate" class="mt-0.5 text-slate-600">22 Desember 2026</dd></div>
+              <div><dt class="font-semibold text-slate-700">Metode</dt><dd id="publicInterviewMethod" class="mt-0.5 text-slate-600">Offline / tatap muka</dd></div>
+              <div class="sm:col-span-2"><dt class="font-semibold text-slate-700">Lokasi</dt><dd id="publicInterviewLocation" class="mt-0.5 text-slate-600">Kampus Universitas Al-Irsyad Cilacap (UNAIC)</dd></div>
+              <div><dt class="font-semibold text-slate-700">Jam</dt><dd id="publicInterviewTime" class="mt-0.5 text-slate-600">Belum diumumkan</dd></div>
+              <div><dt class="font-semibold text-slate-700">Ruang</dt><dd id="publicInterviewRoom" class="mt-0.5 text-slate-600">Belum diumumkan</dd></div>
+              <div class="sm:col-span-2"><dt class="font-semibold text-slate-700">Perlengkapan/berkas</dt><dd id="publicInterviewEquipment" class="mt-0.5 whitespace-pre-line text-slate-600">Belum ada informasi tambahan.</dd></div>
+              <div class="sm:col-span-2"><dt class="font-semibold text-slate-700">Instruksi peserta</dt><dd id="publicInterviewInstructions" class="mt-0.5 whitespace-pre-line text-slate-600">Peserta wajib hadir secara langsung di kampus.</dd></div>
+            </dl>
+            <p id="publicInterviewAttendanceRequirement" class="mt-4 rounded-xl bg-brand-50 p-3 text-sm font-semibold text-brand-900">Peserta wajib hadir secara langsung di kampus.</p>
+            <p id="publicInterviewInfoStatus" class="hidden mt-3 text-xs text-amber-800" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="statusLookupSection" class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Periksa Status Pendaftaran</h2>
+            <p class="text-sm text-slate-500 mt-1">Gunakan nomor registrasi dan kode verifikasi pribadi yang ditampilkan setelah pendaftaran berhasil.</p>
+          </div>
+          <form id="statusLookupForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:max-w-2xl">
+            <input id="statusRegistrationCode" required maxlength="20" autocomplete="off" placeholder="Nomor registrasi (HMD-...)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none" />
+            <input id="statusVerificationToken" required minlength="32" maxlength="128" autocomplete="off" placeholder="Kode verifikasi rahasia" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none" />
+            <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold">Periksa</button>
+          </form>
+        </div>
+        <div id="statusLookupResult" class="hidden mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm" role="status"></div>
+      </section>
 
       <!-- Kartu Ringkasan Pendaftaran Setelah Submit (Muncul Otomatis Saat Berhasil Submit) -->
       <div id="submittedSummaryCard" class="hidden mb-6 rounded-3xl bg-white border-2 border-accent-500/40 shadow-md p-6 sm:p-8 animate-fade-in">
@@ -273,6 +339,23 @@
                   name="nim"
                   required
                   placeholder="Contoh: 1030250018"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+                />
+                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <div>
+                <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Email Aktif <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  maxlength="254"
+                  placeholder="nama@email.com"
                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
                 />
                 <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
@@ -605,6 +688,22 @@
                 </label>
                 <p class="error-msg hidden text-xs text-rose-600 mt-1.5 pl-7"></p>
               </div>
+
+              <div class="p-4 rounded-xl bg-brand-50/60 border border-brand-200">
+                <label class="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="persetujuanPrivasi"
+                    name="persetujuanPrivasi"
+                    required
+                    class="mt-1 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                  />
+                  <span class="text-sm text-slate-700 leading-relaxed">
+                    Saya menyetujui data pendaftaran digunakan panitia HIMADIGTA untuk proses seleksi dan komunikasi terkait OPREC, serta memahami bahwa data hanya dapat diakses pihak yang berwenang. <span class="text-rose-600">*</span>
+                  </span>
+                </label>
+                <p class="error-msg hidden text-xs text-rose-600 mt-1.5 pl-7"></p>
+              </div>
             </div>
 
             <!-- Tombol Aksi Formulir -->
@@ -683,6 +782,9 @@
             <div id="liveSummaryBox" class="space-y-2 text-xs text-slate-700 max-h-64 overflow-y-auto pr-1">
               <!-- Diisi via JavaScript -->
             </div>
+            <p class="text-[11px] leading-relaxed text-slate-500 mt-3">
+              Draf tersimpan hanya di browser/perangkat ini. Hindari menyimpan draf pada perangkat bersama dan hapus setelah selesai.
+            </p>
           </div>
         </aside>
       </div>
@@ -711,14 +813,23 @@
         <form id="panitiaUnlockForm" onsubmit="handleUnlockPanitia(event)" class="space-y-4" novalidate>
           <div>
             <label for="panitiaPasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
-              Sandi Panitia
+              Email Panitia
             </label>
             <input
-              type="password"
+              type="email"
               id="panitiaPasswordInput"
-              name="panitiaPasswordInput"
-              autocomplete="off"
-              placeholder="Masukkan sandi panitia..."
+              name="panitiaEmailInput"
+              autocomplete="username"
+              placeholder="Email akun panitia..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <label for="panitiaSecretInput" class="block text-sm font-semibold text-slate-700 mb-1.5 mt-3">Kata Sandi</label>
+            <input
+              type="password"
+              id="panitiaSecretInput"
+              name="panitiaSecretInput"
+              autocomplete="current-password"
+              placeholder="Kata sandi akun..."
               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
             />
             <p id="panitiaPasswordError" class="hidden text-xs font-medium text-rose-600 mt-1.5" role="alert">
@@ -750,13 +861,42 @@
             </div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Panel Rekap &amp; Pengelolaan OPREC HIMADIGTA</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-              Kelola data pendaftar yang tersimpan di penyimpanan lokal browser, ekspor JSON/CSV, atau salin struktur pertanyaan.
+              Kelola data pendaftar yang tersimpan terpusat di database, ekspor CSV/JSON, dan tinjau jawaban.
+            </p>
+            <p class="text-xs text-amber-800 mt-2">
+              Backup arsip lokal hanya membaca browser ini dan tidak mengirim data ke server. Ekspor dari tiap perangkat; impor akan ditinjau sebelum penggabungan.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
+              id="legacyArchiveButton"
+              onclick="exportLocalOprecArchive()"
+              class="hidden px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold transition"
+            >
+              Backup arsip lokal
+            </button>
+            <button
+              type="button"
+              id="legacyImportButton"
+              onclick="document.getElementById('localArchiveFileInput').click()"
+              class="hidden px-3.5 py-2 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold transition"
+            >
+              Periksa / gabungkan arsip
+            </button>
+            <input id="localArchiveFileInput" type="file" accept=".json,application/json" class="hidden" onchange="inspectLocalOprecArchive(this)" />
+            <button
+              type="button"
+              id="activityLogButton"
+              onclick="loadAdminActivity()"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+            >
+              Riwayat aktivitas
+            </button>
+            <button
+              type="button"
+              id="exportJsonButton"
               onclick="exportAllApplicantsJSON()"
               class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
             >
@@ -767,6 +907,7 @@
             </button>
             <button
               type="button"
+              id="exportCsvButton"
               onclick="exportAllApplicantsCSV()"
               class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
             >
@@ -777,10 +918,11 @@
             </button>
             <button
               type="button"
-              onclick="restoreDefaultApplicants()"
-              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition"
+              id="exportXlsxButton"
+              onclick="exportAllApplicantsXLSX()"
+              class="hidden px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold transition"
             >
-              Reset Data Awal
+              Ekspor Excel
             </button>
             <button
               type="button"
@@ -794,17 +936,88 @@
             </button>
           </div>
         </div>
+        <div id="adminActivityPanel" class="hidden rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 class="font-bold text-slate-900 mb-3">Riwayat aktivitas admin</h2>
+          <div id="adminActivityList" class="max-h-80 space-y-2 overflow-auto text-xs text-slate-600"></div>
+        </div>
+
+        <section id="localArchivePreviewPanel" class="hidden rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6" aria-labelledby="localArchivePreviewTitle" aria-live="polite">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div>
+              <h2 id="localArchivePreviewTitle" class="text-base font-bold text-slate-900">Pemeriksaan arsip lokal</h2>
+              <p id="localArchiveFileName" class="mt-1 text-xs text-slate-600"></p>
+            </div>
+            <button type="button" onclick="cancelLocalArchiveImport()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Tutup</button>
+          </div>
+          <p id="localArchiveValidationMessage" class="mt-3 text-sm text-slate-700"></p>
+          <div id="localArchiveSummary" class="hidden mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <div id="localArchiveConflictDetails" class="hidden mt-4 rounded-xl border border-rose-200 bg-white p-3">
+            <p class="text-xs font-bold text-rose-800">Konflik yang tidak akan ditimpa</p>
+            <ul id="localArchiveConflictList" class="mt-2 space-y-1 text-xs text-rose-800"></ul>
+          </div>
+          <ul id="localArchiveValidationErrors" class="hidden mt-3 list-disc space-y-1 pl-5 text-xs text-rose-700"></ul>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button id="localArchiveMergeButton" type="button" onclick="approveLocalArchiveMerge()" disabled class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+              Gabungkan record baru
+            </button>
+            <p id="localArchiveMergeNote" class="self-center text-xs text-slate-600"></p>
+          </div>
+        </section>
+
+        <section id="interviewEventAdminPanel" class="hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="interviewEventAdminTitle">
+          <h2 id="interviewEventAdminTitle" class="text-base font-bold text-slate-900">Informasi wawancara untuk peserta</h2>
+          <p class="mt-1 text-xs text-slate-500">Jam dan ruang dibiarkan kosong sampai dipastikan. Perubahan tersimpan di database dan ditampilkan pada halaman peserta.</p>
+          <form id="interviewEventAdminForm" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="text-xs font-semibold text-slate-700">Tanggal wawancara
+              <input id="adminInterviewDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-semibold text-slate-700">Jam (opsional)
+              <input id="adminInterviewTime" type="time" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-semibold text-slate-700">Metode
+              <input id="adminInterviewMethod" maxlength="100" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-semibold text-slate-700">Ruang (opsional)
+              <input id="adminInterviewRoom" maxlength="200" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-semibold text-slate-700 sm:col-span-2">Lokasi
+              <input id="adminInterviewLocation" maxlength="300" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-semibold text-slate-700 sm:col-span-2">Ketentuan kehadiran
+              <textarea id="adminInterviewAttendanceRequirement" maxlength="500" rows="2" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            </label>
+            <label class="text-xs font-semibold text-slate-700 sm:col-span-2">Perlengkapan/berkas (opsional)
+              <textarea id="adminInterviewEquipment" maxlength="2000" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            </label>
+            <label class="text-xs font-semibold text-slate-700 sm:col-span-2">Instruksi peserta (opsional)
+              <textarea id="adminInterviewInstructions" maxlength="3000" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            </label>
+            <div class="sm:col-span-2">
+              <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Simpan informasi peserta</button>
+            </div>
+          </form>
+        </section>
 
         <!-- Ringkasan Statistik per Bidang -->
-        <div id="panitiaStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div id="panitiaStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
           <!-- Diisi via JavaScript -->
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5">
+            <h2 class="font-bold text-slate-900 mb-3">Statistik Angkatan</h2>
+            <div id="panitiaCohortStats" class="space-y-2 text-sm text-slate-600"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5">
+            <h2 class="font-bold text-slate-900 mb-3">Statistik Status</h2>
+            <div id="panitiaStatusStats" class="space-y-2 text-sm text-slate-600"></div>
+          </div>
         </div>
 
         <!-- Tabel Daftar Pendaftar Lokal -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
+        <div id="panitiaApplicantList" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekap Pendaftar Lokal</h2>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekap Pendaftar</h2>
               <p class="text-xs text-slate-500">Klik "Detail" untuk meninjau jawaban lengkap pendaftar.</p>
             </div>
 
@@ -829,6 +1042,35 @@
                 <option value="HUMAS">HUMAS</option>
                 <option value="KOMINFO">KOMINFO</option>
               </select>
+              <select
+                id="filterStatusSelect"
+                onchange="renderApplicantsTable()"
+                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none"
+              >
+                <option value="ALL">Semua Status</option>
+                <option>Menunggu</option>
+                <option>Lolos Administrasi</option>
+                <option>Tidak Lolos Administrasi</option>
+                <option>Menunggu Wawancara</option>
+                <option>Lolos Wawancara</option>
+                <option>Tidak Lolos Wawancara</option>
+                <option>Diterima</option>
+                <option>Ditolak</option>
+              </select>
+              <select
+                id="filterInterviewStatusSelect"
+                onchange="renderApplicantsTable()"
+                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none"
+                aria-label="Filter status wawancara"
+              >
+                <option value="ALL">Semua Status Wawancara</option>
+                <option>Belum dijadwalkan</option>
+                <option>Sudah dijadwalkan</option>
+                <option>Dikonfirmasi</option>
+                <option>Hadir</option>
+                <option>Tidak hadir</option>
+                <option>Selesai diwawancarai</option>
+              </select>
             </div>
           </div>
 
@@ -841,6 +1083,8 @@
                   <th class="py-3 px-3.5">Bidang 1</th>
                   <th class="py-3 px-3.5">Bidang 2</th>
                   <th class="py-3 px-3.5">Komitmen</th>
+                  <th class="py-3 px-3.5">Status Seleksi</th>
+                  <th class="py-3 px-3.5">Status Wawancara</th>
                   <th class="py-3 px-3.5 rounded-tr-xl text-right">Aksi</th>
                 </tr>
               </thead>
@@ -887,16 +1131,16 @@
   <footer class="bg-white border-t border-slate-200/80 py-5 mt-10 no-print">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p><strong>HIMADIGTA</strong> — Himpunan Mahasiswa Digital Talent • Bisnis Digital UNAIC</p>
-      <p>Penyimpanan lokal browser aktif untuk simulasi &amp; pengunduhan data.</p>
+      <p>Pendaftaran memerlukan koneksi ke database OPREC yang aman.</p>
     </div>
   </footer>
 
   <!-- ==================== LOGIKA JAVASCRIPT APLIKASI ==================== -->
+  <script src="./lib/local-archive.js"></script>
   <script>
     // Sandi khusus untuk membuka Mode Panitia
-    const PANITIA_PASSCODE = 'himadigtasukses123';
     const ALL_DIVISIONS = ['Sekretaris', 'Bendahara', 'SOSMAG', 'EKOBIS', 'HUMAS', 'KOMINFO'];
-    const STORAGE_KEY_APPLICANTS = 'himadigta_oprec_applicants_v2';
+    const STORAGE_KEY_DRAFT = 'himadigta_oprec_draft_v1';
 
     // Pertanyaan khusus per bidang
     const BIDANG_QUESTIONS = {
@@ -914,6 +1158,12 @@
             id: 'sekretaris_q2',
             label: 'Jika ada dokumen penting atau notulensi rapat yang harus rapi dan cepat selesai, bagaimana cara kamu mengatur prioritas dan ketelitiannya?',
             placeholder: 'Ceritakan langkah kerjamu agar dokumen akurat dan tepat waktu...',
+            type: 'textarea'
+          },
+          {
+            id: 'sekretaris_q3',
+            label: 'Buat tiga poin notulensi dari simulasi keputusan rapat: kegiatan dilaksanakan pekan depan, dana disetujui setelah revisi, dan PIC mengirim laporan Jumat.',
+            placeholder: 'Tuliskan keputusan, penanggung jawab, dan tenggatnya secara ringkas...',
             type: 'textarea'
           }
         ]
@@ -933,6 +1183,12 @@
             label: 'Apa prinsip utama yang menurut kamu paling penting dalam mengelola keuangan organisasi mahasiswa?',
             placeholder: 'Tuliskan prinsip transparansi, akuntabilitas, pencatatan, atau kontrol anggaran menurutmu...',
             type: 'textarea'
+          },
+          {
+            id: 'bendahara_q3',
+            label: 'Organisasi menerima Rp500.000 dan mengeluarkan Rp175.000. Bagaimana kamu mencatat transaksi dan melaporkan saldo akhirnya?',
+            placeholder: 'Jelaskan pencatatan pemasukan, pengeluaran, bukti transaksi, dan saldo...',
+            type: 'textarea'
           }
         ]
       },
@@ -950,6 +1206,12 @@
             id: 'sosmag_q2',
             label: 'Ceritakan pengalaman atau ketertarikan kamu terlibat dalam kegiatan sosial, relawan, atau kerja bakti/pengabdian.',
             placeholder: 'Bagikan pengalamanmu berinteraksi langsung dengan masyarakat atau komunitas...',
+            type: 'textarea'
+          },
+          {
+            id: 'sosmag_q3',
+            label: 'Warga sasaran membatalkan kegiatan sehari sebelum acara karena cuaca buruk. Apa langkah yang kamu ambil agar kebutuhan mereka tetap diperhatikan?',
+            placeholder: 'Sebutkan cara berkoordinasi, menilai kebutuhan, dan menyesuaikan kegiatan...',
             type: 'textarea'
           }
         ]
@@ -969,6 +1231,12 @@
             label: 'Apakah kamu punya pengalaman jualan, marketing, manajemen proyek kecil, atau pengelolaan dana usaha? Jelaskan singkat.',
             placeholder: 'Ceritakan pengalaman jualan online/offline, promosi, atau proyek bisnis kecilmu...',
             type: 'textarea'
+          },
+          {
+            id: 'ekobis_q3',
+            label: 'Kamu ingin menjual produk mahasiswa dengan modal terbatas. Bagaimana kamu menguji minat pembeli dan memilih kanal pemasaran sebelum produksi?',
+            placeholder: 'Jelaskan calon pelanggan, cara validasi permintaan, dan strategi promosi...',
+            type: 'textarea'
           }
         ]
       },
@@ -986,6 +1254,12 @@
             id: 'humas_q2',
             label: 'Menurut kamu, hubungan kerja sama seperti apa yang perlu dibangun HIMADIGTA dengan pihak internal maupun luar?',
             placeholder: 'Contoh: kolaborasi antar-ormawa, dosen/prodi, komunitas digital, atau mitra industri/UMKM...',
+            type: 'textarea'
+          },
+          {
+            id: 'humas_q3',
+            label: 'Mitra belum membalas proposal kerja sama. Bagaimana kamu melakukan tindak lanjut yang sopan dan menjaga hubungan baik?',
+            placeholder: 'Jelaskan waktu, kanal, dan isi tindak lanjut yang akan kamu lakukan...',
             type: 'textarea'
           }
         ]
@@ -1005,92 +1279,16 @@
             label: 'Tautan portofolio, contoh karya, atau akun media sosial (jika ada, cantumkan link Google Drive, Instagram, TikTok, atau Canva; jika belum ada, tulis "-").',
             placeholder: 'Contoh: https://drive.google.com/... atau @akun_karya atau "-"',
             type: 'text'
+          },
+          {
+            id: 'kominfo_q3',
+            label: 'Buat konsep singkat konten media sosial untuk mengajak mahasiswa mengikuti kegiatan kampus: sebutkan format, pesan utama, dan ajakan tindakannya.',
+            placeholder: 'Tuliskan ide konten yang sesuai audiens dan mudah diproduksi...',
+            type: 'textarea'
           }
         ]
       }
     };
-
-    // Data simulasi awal pendaftar untuk keperluan pengujian Mode Panitia
-    const DEFAULT_APPLICANTS = [
-      {
-        id: 'REG-101',
-        submittedAt: '10 Des 2026, 14:20',
-        namaLengkap: 'Aulia Rahmawati',
-        namaPanggilan: 'Aulia',
-        nim: '1030250012',
-        angkatanSemester: 'Angkatan 2025 / Semester 3',
-        whatsapp: '081228901122',
-        instagram: '@auliarahma.bd',
-        domisili: 'Cilacap (Kos / Kontrakan / Rumah)',
-        pilihanBidang1: 'KOMINFO',
-        pilihanBidang2: 'HUMAS',
-        alasanBidang: 'Senang membuat desain publikasi di Canva dan mengelola konten media sosial untuk menggaet antusiasme mahasiswa.',
-        motivasi: 'Ingin berkontribusi aktif mengembangkan citra digital HIMADIGTA sekaligus belajar berorganisasi di lingkungan Bisnis Digital.',
-        peranHimadigta: 'Menjadi wadah kolaborasi, pengembangan skill digital, dan penghubung mahasiswa Bisnis Digital dengan dunia industri.',
-        kesediaanWaktu: 'Ya, siap berkomitmen penuh',
-        kesibukanLain: 'Kuliah reguler dan anggota tim futsal fakultas.',
-        kelebihanPengembangan: 'Kelebihan: cepat beradaptasi dengan tools desain. Ingin mengembangkan: manajemen waktu saat deadline berdekatan.',
-        dynamicAnswers: {
-          kominfo_q1: 'Terbiasa menggunakan Canva, Figma dasar, CapCut untuk reels, serta menyusun caption informatif.',
-          kominfo_q2: 'https://www.canva.com/design/example-portofolio-aulia'
-        },
-        jadwalWawancara: 'Rabu pukul 15.30 - 17.00 WIB atau Kamis sore',
-        catatanTambahan: 'Siap mengikuti seluruh tahapan seleksi OPREC.',
-        pernyataanBenar: true
-      },
-      {
-        id: 'REG-102',
-        submittedAt: '11 Des 2026, 09:45',
-        namaLengkap: 'Bagas Satrio Nugroho',
-        namaPanggilan: 'Bagas',
-        nim: '1030250027',
-        angkatanSemester: 'Angkatan 2025 / Semester 3',
-        whatsapp: '085741229900',
-        instagram: '@bagassatrio_',
-        domisili: 'Cilacap (Kos / Kontrakan / Rumah)',
-        pilihanBidang1: 'EKOBIS',
-        pilihanBidang2: 'Bendahara',
-        alasanBidang: 'Tertarik mengelola unit usaha mahasiswa, pre-order produk digital/merchandise, dan riset peluang bisnis kampus.',
-        motivasi: 'Mempraktikkan ilmu Bisnis Digital secara nyata melalui program kerja kewirausahaan HIMADIGTA.',
-        peranHimadigta: 'Mendorong mental wirausaha adaptif dan memperluas relasi bisnis sejak semester awal.',
-        kesediaanWaktu: 'Ya, siap berkomitmen penuh',
-        kesibukanLain: 'Jualan kecil-kecilan produk thrift/aksesori secara daring.',
-        kelebihanPengembangan: 'Kelebihan: berani menawarkan produk dan menghitung margin. Ingin mengembangkan: public speaking saat presentasi.',
-        dynamicAnswers: {
-          ekobis_q1: 'Program katalog produk mahasiswa Bisnis Digital & workshop pembuatan produk digital/template.',
-          ekobis_q2: 'Pernah mengelola pre-order makanan ringan dan kaos kelas dengan pencatatan modal serta laba bersih.'
-        },
-        jadwalWawancara: 'Jumat pukul 14.00 - 16.30 WIB',
-        catatanTambahan: 'Berharap ada sesi sharing bisnis bersama alumni/praktisi.',
-        pernyataanBenar: true
-      },
-      {
-        id: 'REG-103',
-        submittedAt: '11 Des 2026, 19:10',
-        namaLengkap: 'Citra Maharani Putri',
-        namaPanggilan: 'Citra',
-        nim: '1030250034',
-        angkatanSemester: 'Angkatan 2025 / Semester 3',
-        whatsapp: '089655120044',
-        instagram: '@citramhrni',
-        domisili: 'Luar Cilacap (Sekitar Banyumas Raya)',
-        pilihanBidang1: 'Sekretaris',
-        pilihanBidang2: 'HUMAS',
-        alasanBidang: 'Terbiasa menyusun notulensi, merapikan dokumen drive, dan membuat format surat yang tertib.',
-        motivasi: 'Membantu tertib administrasi organisasi agar seluruh kegiatan HIMADIGTA terdokumentasi dengan baik.',
-        peranHimadigta: 'Menjadi rumah aspirasi dan penggerak kegiatan produktif mahasiswa Bisnis Digital UNAIC.',
-        kesediaanWaktu: 'Ya, dengan penyesuaian jadwal kuliah',
-        kesibukanLain: 'Kuliah dan membantu administrasi kegiatan keluarga.',
-        kelebihanPengembangan: 'Kelebihan: teliti pada detail teks dan format. Ingin mengembangkan: kecepatan merangkum rapat panjang.',
-        dynamicAnswers: {
-          sekretaris_q1: 'Sangat familiar dengan Google Docs, Google Sheets, penamaan folder Drive terstruktur, dan format surat.',
-          sekretaris_q2: 'Membuat poin keputusan rapat terlebih dahulu lalu merapikan detailnya maksimal 24 jam setelah rapat selesai.'
-        },
-        jadwalWawancara: 'Sabtu pukul 09.00 - 12.00 WIB',
-        catatanTambahan: '-',
-        pernyataanBenar: true
-      }
-    ];
 
     let isPanitiaUnlocked = false;
     let lastSubmittedRecord = null;
@@ -1098,14 +1296,11 @@
     // ==================== INISIALISASI APLIKASI ====================
     document.addEventListener('DOMContentLoaded', () => {
       try {
-        if (!localStorage.getItem(STORAGE_KEY_APPLICANTS)) {
-          localStorage.setItem(STORAGE_KEY_APPLICANTS, JSON.stringify(DEFAULT_APPLICANTS));
-        }
-
         renderDynamicQuestions('');
 
         const form = document.getElementById('oprecForm');
         form.addEventListener('input', () => {
+          scheduleDraftSave();
           updateLiveSummary();
           updateProgressBar();
         });
@@ -1113,15 +1308,21 @@
           if (e.target && e.target.id === 'pilihanBidang1') {
             renderDynamicQuestions(e.target.value);
           }
+          scheduleDraftSave();
           updateLiveSummary();
           updateProgressBar();
         });
         form.addEventListener('submit', handleFormSubmit);
+        document.getElementById('statusLookupForm').addEventListener('submit', handleStatusLookup);
+        document.getElementById('interviewEventAdminForm').addEventListener('submit', saveInterviewEventInfo);
 
+        restoreDraft();
         updateLiveSummary();
         updateProgressBar();
         renderGoogleFormTemplate();
+        loadPublicInterviewInfo();
         syncPanitiaLockUI();
+        restoreAdminSession();
       } catch (err) {
         console.error('Gagal menginisialisasi aplikasi:', err);
         showToast('Terjadi kendala saat memuat aplikasi.', 'error');
@@ -1163,7 +1364,7 @@
 
         tabPanitia.classList.remove('bg-white', 'text-brand-700', 'shadow-xs');
         tabPanitia.classList.add('text-slate-600');
-        tabPendaftar.setAttribute('aria-selected', 'false');
+        tabPanitia.setAttribute('aria-selected', 'false');
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1181,6 +1382,22 @@
       const lockScreen = document.getElementById('panitiaLockScreen');
       const unlockedContent = document.getElementById('panitiaUnlockedContent');
       const headerIcon = document.getElementById('headerLockIcon');
+      const activityButton = document.getElementById('activityLogButton');
+      if (activityButton) {
+        activityButton.classList.toggle('hidden', !['super_admin', 'ketua'].includes(currentAdminRole));
+      }
+      const archiveButton = document.getElementById('legacyArchiveButton');
+      if (archiveButton) archiveButton.classList.toggle('hidden', !isPanitiaUnlocked || currentAdminRole !== 'super_admin');
+      const archiveImportButton = document.getElementById('legacyImportButton');
+      if (archiveImportButton) archiveImportButton.classList.toggle('hidden', !isPanitiaUnlocked || currentAdminRole !== 'super_admin');
+      const eventInfoPanel = document.getElementById('interviewEventAdminPanel');
+      const canManageInterviewInfo = isPanitiaUnlocked && ['super_admin', 'panitia_seleksi'].includes(currentAdminRole);
+      if (eventInfoPanel) eventInfoPanel.classList.toggle('hidden', !canManageInterviewInfo);
+      const canExport = isPanitiaUnlocked && ['super_admin', 'panitia_seleksi'].includes(currentAdminRole);
+      ['exportJsonButton', 'exportCsvButton', 'exportXlsxButton'].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) button.classList.toggle('hidden', !canExport);
+      });
 
       if (isPanitiaUnlocked) {
         lockScreen.classList.add('hidden');
@@ -1193,6 +1410,7 @@
       } else {
         lockScreen.classList.remove('hidden');
         unlockedContent.classList.add('hidden');
+        cancelLocalArchiveImport();
         if (headerIcon) {
           headerIcon.classList.remove('text-emerald-600');
           headerIcon.classList.add('text-slate-500');
@@ -1201,47 +1419,260 @@
       }
     }
 
-    function handleUnlockPanitia(e) {
+    async function handleUnlockPanitia(e) {
       e.preventDefault();
-      const inputEl = document.getElementById('panitiaPasswordInput');
+      const emailEl = document.getElementById('panitiaPasswordInput');
+      const inputEl = document.getElementById('panitiaSecretInput');
       const errorEl = document.getElementById('panitiaPasswordError');
-      const enteredPass = inputEl.value || '';
-
-      if (enteredPass === PANITIA_PASSCODE) {
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailEl.value.trim(), password: inputEl.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Login gagal.');
         isPanitiaUnlocked = true;
+        currentAdminRole = result.role;
+        currentAdminEmail = result.email;
         inputEl.value = '';
+        emailEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
         inputEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
         errorEl.classList.add('hidden');
         syncPanitiaLockUI();
-        renderPanitiaStats();
-        renderApplicantsTable();
-        showToast('Mode Panitia berhasil dibuka.', 'success');
-      } else {
+        if (['super_admin', 'panitia_seleksi'].includes(result.role)) {
+          await loadAdminInterviewInfo();
+        }
+        if (result.role === 'ketua') {
+          await renderPanitiaStats();
+          document.getElementById('panitiaApplicantList').classList.add('hidden');
+        } else {
+          document.getElementById('panitiaApplicantList').classList.remove('hidden');
+          await refreshApplicants();
+        }
+        showToast('Login panitia berhasil.', 'success');
+      } catch (error) {
         isPanitiaUnlocked = false;
+        currentAdminRole = '';
+        currentAdminEmail = '';
+        syncPanitiaLockUI();
+        emailEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
         inputEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
-        errorEl.textContent = !enteredPass.trim()
-          ? 'Sandi panitia wajib diisi terlebih dahulu.'
-          : 'Sandi panitia salah. Silakan coba lagi.';
+        errorEl.textContent = error.message || 'Login gagal. Periksa konfigurasi dan coba lagi.';
         errorEl.classList.remove('hidden');
         inputEl.focus();
-        showToast('Sandi panitia tidak sesuai.', 'error');
+        showToast(errorEl.textContent, 'error');
       }
     }
 
-    function lockPanitiaMode() {
+    async function lockPanitiaMode() {
       isPanitiaUnlocked = false;
+      currentAdminRole = '';
+      adminApplicants = [];
+      try {
+        await fetch('/api/admin/login', { method: 'DELETE' });
+      } catch (error) {
+        console.error('Gagal mengakhiri sesi admin:', error);
+      }
       const inputEl = document.getElementById('panitiaPasswordInput');
+      const secretEl = document.getElementById('panitiaSecretInput');
       const errorEl = document.getElementById('panitiaPasswordError');
       if (inputEl) {
         inputEl.value = '';
         inputEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
       }
+      if (secretEl) secretEl.value = '';
       if (errorEl) {
         errorEl.classList.add('hidden');
       }
       document.getElementById('applicantDetailCard').classList.add('hidden');
       syncPanitiaLockUI();
       showToast('Mode Panitia telah dikunci kembali.', 'info');
+    }
+
+    let currentAdminRole = '';
+    let currentAdminEmail = '';
+    let adminApplicants = [];
+
+    async function restoreAdminSession() {
+      try {
+        const response = await fetch('/api/admin/login');
+        if (!response.ok) return;
+        const user = await response.json();
+        isPanitiaUnlocked = true;
+        currentAdminRole = user.role;
+        currentAdminEmail = user.email;
+        syncPanitiaLockUI();
+        if (['super_admin', 'panitia_seleksi'].includes(user.role)) {
+          await loadAdminInterviewInfo();
+        }
+        if (user.role === 'ketua') {
+          document.getElementById('panitiaApplicantList').classList.add('hidden');
+          await renderPanitiaStats();
+        } else if (['super_admin', 'panitia_seleksi', 'pewawancara'].includes(user.role)) {
+          document.getElementById('panitiaApplicantList').classList.remove('hidden');
+          await refreshApplicants();
+        }
+      } catch (error) {
+        console.error('Gagal memulihkan sesi admin:', error);
+      }
+    }
+
+    async function refreshApplicants() {
+      const response = await fetch('/api/admin/applicants');
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Data pendaftar tidak dapat dimuat.');
+      adminApplicants = result.applicants.map((item) => {
+        const primary = item.divisions.find((division) => division.preference === 1);
+        const secondary = item.divisions.find((division) => division.preference === 2);
+        return {
+          ...item,
+          id: item.id,
+          registrationCode: item.registration_code,
+          submittedAt: new Date(item.submitted_at).toLocaleString('id-ID'),
+          angkatanSemester: item.angkatanSemester,
+          pilihanBidang1: primary?.name || '-',
+          pilihanBidang2: secondary?.name || '',
+          status: item.status,
+          interview: item.interview ? {
+            ...item.interview,
+            interviewStatus: item.interview.status
+          } : null
+        };
+      });
+      await renderPanitiaStats();
+      renderApplicantsTable();
+    }
+
+    function getInterviewInfoValue(info, camelCaseKey, databaseKey) {
+      const value = info[camelCaseKey] !== undefined ? info[camelCaseKey] : info[databaseKey];
+      return typeof value === 'string' ? value : '';
+    }
+
+    function formatInterviewDate(value) {
+      const datePart = String(value || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return 'Belum diumumkan';
+      const date = new Date(`${datePart}T00:00:00.000Z`);
+      if (Number.isNaN(date.getTime())) return 'Belum diumumkan';
+      return date.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      });
+    }
+
+    function renderPublicInterviewInfo(info) {
+      if (!info || typeof info !== 'object') throw new Error('Data informasi wawancara tidak valid.');
+      const values = {
+        publicInterviewDate: formatInterviewDate(getInterviewInfoValue(info, 'interviewDate', 'interview_date')),
+        publicInterviewMethod: getInterviewInfoValue(info, 'method', 'method') || 'Belum diumumkan',
+        publicInterviewLocation: getInterviewInfoValue(info, 'location', 'location') || 'Belum diumumkan',
+        publicInterviewTime: getInterviewInfoValue(info, 'startTime', 'start_time') || 'Belum diumumkan',
+        publicInterviewRoom: getInterviewInfoValue(info, 'room', 'room') || 'Belum diumumkan',
+        publicInterviewEquipment: getInterviewInfoValue(info, 'equipment', 'equipment') || 'Belum ada informasi tambahan.',
+        publicInterviewInstructions: getInterviewInfoValue(info, 'instructions', 'instructions') || 'Belum ada instruksi tambahan.',
+        publicInterviewAttendanceRequirement: getInterviewInfoValue(info, 'attendanceRequirement', 'attendance_requirement') || 'Belum diumumkan'
+      };
+      Object.entries(values).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+      });
+      const status = document.getElementById('publicInterviewInfoStatus');
+      if (status) {
+        status.textContent = '';
+        status.classList.add('hidden');
+      }
+    }
+
+    function populateAdminInterviewInfo(info) {
+      const fields = {
+        adminInterviewDate: getInterviewInfoValue(info, 'interviewDate', 'interview_date').slice(0, 10),
+        adminInterviewTime: getInterviewInfoValue(info, 'startTime', 'start_time'),
+        adminInterviewMethod: getInterviewInfoValue(info, 'method', 'method'),
+        adminInterviewRoom: getInterviewInfoValue(info, 'room', 'room'),
+        adminInterviewLocation: getInterviewInfoValue(info, 'location', 'location'),
+        adminInterviewAttendanceRequirement: getInterviewInfoValue(info, 'attendanceRequirement', 'attendance_requirement'),
+        adminInterviewEquipment: getInterviewInfoValue(info, 'equipment', 'equipment'),
+        adminInterviewInstructions: getInterviewInfoValue(info, 'instructions', 'instructions')
+      };
+      Object.entries(fields).forEach(([id, value]) => {
+        const field = document.getElementById(id);
+        if (field) field.value = value;
+      });
+    }
+
+    async function loadPublicInterviewInfo() {
+      const status = document.getElementById('publicInterviewInfoStatus');
+      try {
+        const response = await fetch('/api/interview-info');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Informasi wawancara belum dapat dimuat.');
+        renderPublicInterviewInfo(result.interviewInfo);
+      } catch (error) {
+        console.error('Informasi wawancara publik gagal dimuat:', error);
+        if (status) {
+          status.textContent = 'Informasi terbaru belum dapat dimuat dari server; periksa kembali sebelum menggunakan detail jadwal.';
+          status.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function loadAdminInterviewInfo() {
+      try {
+        const response = await fetch('/api/interview-info');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Informasi wawancara belum dapat dimuat.');
+        populateAdminInterviewInfo(result.interviewInfo);
+        renderPublicInterviewInfo(result.interviewInfo);
+      } catch (error) {
+        console.error('Informasi wawancara untuk admin gagal dimuat:', error);
+        showToast(error.message || 'Informasi wawancara belum dapat dimuat.', 'error');
+      }
+    }
+
+    async function saveInterviewEventInfo(event) {
+      event.preventDefault();
+      if (!isPanitiaUnlocked || !['super_admin', 'panitia_seleksi'].includes(currentAdminRole)) {
+        showToast('Akses untuk mengubah informasi wawancara tidak tersedia.', 'error');
+        return;
+      }
+
+      const form = document.getElementById('interviewEventAdminForm');
+      const submitButton = form.querySelector('button[type="submit"]');
+      const originalLabel = submitButton.textContent;
+      const payload = {
+        interviewDate: document.getElementById('adminInterviewDate').value,
+        method: document.getElementById('adminInterviewMethod').value.trim(),
+        location: document.getElementById('adminInterviewLocation').value.trim(),
+        attendanceRequirement: document.getElementById('adminInterviewAttendanceRequirement').value.trim(),
+        startTime: document.getElementById('adminInterviewTime').value,
+        room: document.getElementById('adminInterviewRoom').value.trim(),
+        equipment: document.getElementById('adminInterviewEquipment').value.trim(),
+        instructions: document.getElementById('adminInterviewInstructions').value.trim()
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Menyimpan informasi...';
+      try {
+        const response = await fetch('/api/admin/interview-info', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Informasi wawancara belum dapat disimpan.');
+        if (!result.interviewInfo) throw new Error('Server tidak mengembalikan informasi wawancara yang tersimpan.');
+        populateAdminInterviewInfo(result.interviewInfo);
+        renderPublicInterviewInfo(result.interviewInfo);
+        showToast('Informasi wawancara berhasil disimpan.', 'success');
+      } catch (error) {
+        console.error('Penyimpanan informasi wawancara gagal:', error);
+        showToast(error.message || 'Informasi wawancara belum dapat disimpan.', 'error');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = originalLabel;
+      }
     }
 
     // ==================== PERTANYAAN DINAMIS SESUAI PILIHAN BIDANG 1 ====================
@@ -1325,6 +1756,7 @@
         namaLengkap: (fd.get('namaLengkap') || '').trim(),
         namaPanggilan: (fd.get('namaPanggilan') || '').trim(),
         nim: (fd.get('nim') || '').trim(),
+        email: (fd.get('email') || '').trim(),
         angkatanSemester: (fd.get('angkatanSemester') || '').trim(),
         whatsapp: (fd.get('whatsapp') || '').trim(),
         instagram: (fd.get('instagram') || '').trim(),
@@ -1340,7 +1772,8 @@
         dynamicAnswers,
         jadwalWawancara: (fd.get('jadwalWawancara') || '').trim(),
         catatanTambahan: (fd.get('catatanTambahan') || '').trim(),
-        pernyataanBenar: form.querySelector('#pernyataanBenar').checked
+        pernyataanBenar: form.querySelector('#pernyataanBenar').checked,
+        persetujuanPrivasi: form.querySelector('#persetujuanPrivasi').checked
       };
     }
 
@@ -1353,6 +1786,7 @@
         { id: 'namaLengkap', val: data.namaLengkap, msg: 'Nama lengkap wajib diisi.' },
         { id: 'namaPanggilan', val: data.namaPanggilan, msg: 'Nama panggilan wajib diisi.' },
         { id: 'nim', val: data.nim, msg: 'NIM wajib diisi.' },
+        { id: 'email', val: data.email, msg: 'Email aktif wajib diisi.' },
         { id: 'angkatanSemester', val: data.angkatanSemester, msg: 'Angkatan / semester wajib diisi.' },
         { id: 'whatsapp', val: data.whatsapp, msg: 'Nomor WhatsApp aktif wajib diisi.' },
         { id: 'domisili', val: data.domisili, msg: 'Pilih domisili saat ini.' },
@@ -1372,6 +1806,31 @@
           setFieldError(el, item.msg);
           if (!firstErrorEl) firstErrorEl = el;
         }
+      }
+
+      if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+        isValid = false;
+        setFieldError(document.getElementById('email'), 'Masukkan alamat email yang valid.');
+        if (!firstErrorEl) firstErrorEl = document.getElementById('email');
+      }
+
+      if (data.nim && !/^[0-9A-Za-z-]{5,24}$/.test(data.nim)) {
+        isValid = false;
+        setFieldError(document.getElementById('nim'), 'NIM harus berisi 5–24 karakter angka/huruf.');
+        if (!firstErrorEl) firstErrorEl = document.getElementById('nim');
+      }
+
+      if (data.whatsapp && (!/^\+?[0-9\s().-]{9,20}$/.test(data.whatsapp) ||
+          data.whatsapp.replace(/\D/g, '').length < 9 || data.whatsapp.replace(/\D/g, '').length > 15)) {
+        isValid = false;
+        setFieldError(document.getElementById('whatsapp'), 'Masukkan nomor WhatsApp dengan format yang valid.');
+        if (!firstErrorEl) firstErrorEl = document.getElementById('whatsapp');
+      }
+
+      if (data.pilihanBidang2 && data.pilihanBidang1 === data.pilihanBidang2) {
+        isValid = false;
+        setFieldError(document.getElementById('pilihanBidang2'), 'Pilihan bidang kedua harus berbeda dari pilihan pertama.');
+        if (!firstErrorEl) firstErrorEl = document.getElementById('pilihanBidang2');
       }
 
       if (!data.kesediaanWaktu) {
@@ -1407,6 +1866,17 @@
         if (!firstErrorEl) firstErrorEl = cb;
       }
 
+      if (!data.persetujuanPrivasi) {
+        isValid = false;
+        const cb = document.getElementById('persetujuanPrivasi');
+        const msgEl = cb.closest('div').querySelector('.error-msg');
+        if (msgEl) {
+          msgEl.textContent = 'Persetujuan penggunaan data wajib diberikan sebelum mengirim.';
+          msgEl.classList.remove('hidden');
+        }
+        if (!firstErrorEl) firstErrorEl = cb;
+      }
+
       if (!isValid && firstErrorEl) {
         firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         showToast('Periksa kembali kolom wajib yang belum terisi.', 'error');
@@ -1436,48 +1906,60 @@
     }
 
     // ==================== SUBMIT & KARTU RINGKASAN PENDAFTARAN ====================
-    function handleFormSubmit(e) {
+    async function handleFormSubmit(e) {
       e.preventDefault();
       const data = getFormData();
       if (!validateFormData(data)) return;
 
-      const now = new Date();
-      const formattedDate = now.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      }) + ', ' + now.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-
-      const record = {
-        id: 'HMD-' + String(Math.floor(1000 + Math.random() * 9000)),
-        submittedAt: formattedDate,
-        ...data
-      };
-
-      lastSubmittedRecord = record;
-
+      const submitButton = document.querySelector('#oprecForm button[type="submit"]');
       try {
-        const list = getStoredApplicants();
-        list.unshift(record);
-        localStorage.setItem(STORAGE_KEY_APPLICANTS, JSON.stringify(list));
-        if (isPanitiaUnlocked) {
-          renderPanitiaStats();
-          renderApplicantsTable();
+        submitButton.disabled = true;
+        submitButton.classList.add('opacity-60', 'cursor-wait');
+        submitButton.querySelector('span').textContent = 'Menyimpan pendaftaran...';
+        const response = await fetch('/api/applications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Pendaftaran belum dapat disimpan.');
+
+        const record = {
+          ...data,
+          id: result.registrationCode,
+          registrationCode: result.registrationCode,
+          statusToken: result.statusToken,
+          submittedAt: new Date(result.submittedAt).toLocaleString('id-ID')
+        };
+        lastSubmittedRecord = record;
+        try {
+          localStorage.removeItem(STORAGE_KEY_DRAFT);
+        } catch (storageError) {
+          console.error('Draf lama tidak dapat dihapus setelah pendaftaran:', storageError);
         }
+        if (isPanitiaUnlocked && ['super_admin', 'panitia_seleksi', 'pewawancara'].includes(currentAdminRole)) {
+          try {
+            await refreshApplicants();
+          } catch (error) {
+            console.error('Pendaftaran sudah tersimpan, tetapi rekap belum dapat diperbarui:', error);
+          }
+        }
+        document.getElementById('statusRegistrationCode').value = result.registrationCode;
+        document.getElementById('statusVerificationToken').value = result.statusToken;
+        document.getElementById('statusVerificationToken').type = 'password';
+        renderSubmittedSummaryCard(record);
+        updateLiveSummary();
+        showToast('Pendaftaran berhasil tersimpan di database.', 'success');
+
+        const card = document.getElementById('submittedSummaryCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
-        console.error('Gagal menyimpan data ke LocalStorage:', err);
-      }
-
-      renderSubmittedSummaryCard(record);
-      updateLiveSummary();
-      showToast('Pendaftaran berhasil diringkas! Bukti pendaftaran tersedia di bagian atas.', 'success');
-
-      const card = document.getElementById('submittedSummaryCard');
-      if (card) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        console.error('Pendaftaran gagal:', err);
+        showToast(err.message || 'Pendaftaran gagal disimpan. Periksa koneksi dan coba lagi.', 'error');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.classList.remove('opacity-60', 'cursor-wait');
+        submitButton.querySelector('span').textContent = 'Kirim & Buat Bukti Pendaftaran';
       }
     }
 
@@ -1548,11 +2030,21 @@
           </div>
         </div>
 
+        <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+          <div class="font-semibold text-amber-900">Kode rahasia pemeriksaan status</div>
+          <p class="text-amber-800 mt-1">Simpan kode ini secara pribadi. Kode diperlukan bersama nomor registrasi untuk melihat jadwal dan hasil seleksi.</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <code class="break-all rounded bg-white px-2 py-1 text-xs">${escapeHtml(record.statusToken)}</code>
+            <button type="button" onclick="copyTextToClipboard('${escapeHtml(record.statusToken)}', 'Kode verifikasi disalin.')" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900">Salin kode</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Data Pendaftar</div>
             <p><span class="text-slate-500">Nama Lengkap:</span> <strong class="text-slate-900">${escapeHtml(record.namaLengkap)}</strong> (${escapeHtml(record.namaPanggilan)})</p>
             <p><span class="text-slate-500">NIM:</span> <strong class="text-slate-900">${escapeHtml(record.nim)}</strong></p>
+            <p><span class="text-slate-500">Email:</span> ${escapeHtml(record.email)}</p>
             <p><span class="text-slate-500">Angkatan / Semester:</span> ${escapeHtml(record.angkatanSemester)}</p>
             <p><span class="text-slate-500">WhatsApp:</span> ${escapeHtml(record.whatsapp)}</p>
             <p><span class="text-slate-500">Instagram / Medsos:</span> ${escapeHtml(record.instagram || '-')}</p>
@@ -1601,6 +2093,11 @@
     function resetFormWithToast() {
       const form = document.getElementById('oprecForm');
       form.reset();
+      try {
+        localStorage.removeItem(STORAGE_KEY_DRAFT);
+      } catch (error) {
+        console.error('Draf browser tidak dapat dihapus:', error);
+      }
       clearAllErrors();
       lastSubmittedRecord = null;
       dismissSubmittedCard();
@@ -1610,6 +2107,99 @@
       showToast('Formulir telah direset.', 'info');
     }
 
+    let draftSaveTimer = null;
+
+    function scheduleDraftSave() {
+      window.clearTimeout(draftSaveTimer);
+      draftSaveTimer = window.setTimeout(saveDraft, 400);
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(getFormData()));
+        const badge = document.getElementById('draftStatusBadge');
+        badge.textContent = 'Tersimpan';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } catch (error) {
+        console.error('Draf tidak dapat disimpan di browser:', error);
+        showToast('Penyimpanan draf browser gagal. Pastikan browser mengizinkan penyimpanan lokal.', 'error');
+      }
+    }
+
+    function restoreDraft() {
+      let raw;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY_DRAFT);
+      } catch (error) {
+        console.error('Draf tidak dapat dibaca:', error);
+        return;
+      }
+      if (!raw) return;
+
+      let draft;
+      try {
+        draft = JSON.parse(raw);
+      } catch (error) {
+        console.error('Draf tersimpan tidak valid:', error);
+        localStorage.removeItem(STORAGE_KEY_DRAFT);
+        return;
+      }
+      if (!draft || typeof draft !== 'object' || !window.confirm('Draf pendaftaran sebelumnya ditemukan di perangkat ini. Pulihkan draf?')) {
+        localStorage.removeItem(STORAGE_KEY_DRAFT);
+        return;
+      }
+
+      const form = document.getElementById('oprecForm');
+      Object.entries(draft).forEach(([name, value]) => {
+        if (name === 'dynamicAnswers' || name === 'kesediaanWaktu' || name === 'pernyataanBenar' || name === 'persetujuanPrivasi') return;
+        const field = form.elements.namedItem(name);
+        if (field && typeof value === 'string') field.value = value;
+      });
+      if (typeof draft.kesediaanWaktu === 'string') {
+        form.querySelectorAll('input[name="kesediaanWaktu"]').forEach((radio) => {
+          radio.checked = radio.value === draft.kesediaanWaktu;
+        });
+      }
+      document.getElementById('pernyataanBenar').checked = draft.pernyataanBenar === true;
+      document.getElementById('persetujuanPrivasi').checked = draft.persetujuanPrivasi === true;
+      renderDynamicQuestions(document.getElementById('pilihanBidang1').value);
+      if (draft.dynamicAnswers && typeof draft.dynamicAnswers === 'object') {
+        Object.entries(draft.dynamicAnswers).forEach(([id, value]) => {
+          const field = document.getElementById(id);
+          if (field && typeof value === 'string') field.value = value;
+        });
+      }
+      showToast('Draf sebelumnya berhasil dipulihkan.', 'success');
+    }
+
+    async function handleStatusLookup(event) {
+      event.preventDefault();
+      const resultBox = document.getElementById('statusLookupResult');
+      resultBox.classList.remove('hidden');
+      resultBox.textContent = 'Memeriksa status...';
+      try {
+        const response = await fetch('/api/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            registrationCode: document.getElementById('statusRegistrationCode').value.trim(),
+            statusToken: document.getElementById('statusVerificationToken').value.trim()
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Status pendaftaran tidak dapat diperiksa.');
+        resultBox.innerHTML = `
+          <div class="font-bold text-slate-900">Status: ${escapeHtml(result.status)}</div>
+          <div class="text-slate-600 mt-1">Nomor registrasi: ${escapeHtml(result.registrationCode)}</div>
+          ${result.interview ? `<div class="text-slate-600 mt-1">Wawancara: ${escapeHtml(new Date(result.interview.startsAt).toLocaleString('id-ID'))}–${escapeHtml(new Date(result.interview.endsAt).toLocaleString('id-ID'))} • ${escapeHtml(result.interview.location)}</div>` : ''}
+          ${result.announcementAt ? `<div class="text-slate-600 mt-1">Pengumuman: ${escapeHtml(new Date(result.announcementAt).toLocaleString('id-ID'))}</div>` : ''}
+          ${result.announcementResult ? `<div class="mt-2 font-semibold text-brand-700">Hasil akhir: ${escapeHtml(result.announcementResult)}</div>` : ''}
+        `;
+      } catch (error) {
+        resultBox.textContent = error.message || 'Status belum dapat diperiksa.';
+      }
+    }
+
     // ==================== PROGRES & DRAF RINGKASAN ====================
     function updateProgressBar() {
       const data = getFormData();
@@ -1617,6 +2207,7 @@
         Boolean(data.namaLengkap),
         Boolean(data.namaPanggilan),
         Boolean(data.nim),
+        Boolean(data.email),
         Boolean(data.angkatanSemester),
         Boolean(data.whatsapp),
         Boolean(data.domisili),
@@ -1628,7 +2219,8 @@
         Boolean(data.kesibukanLain),
         Boolean(data.kelebihanPengembangan),
         Boolean(data.jadwalWawancara),
-        Boolean(data.pernyataanBenar)
+        Boolean(data.pernyataanBenar),
+        Boolean(data.persetujuanPrivasi)
       ];
 
       if (data.pilihanBidang1 && BIDANG_QUESTIONS[data.pilihanBidang1]) {
@@ -1677,6 +2269,7 @@
         'Himpunan Mahasiswa Digital Talent - Bisnis Digital UNAIC',
         '========================================================',
         `Kode Registrasi   : ${rec.id || '-'}`,
+        `Kode Status       : ${rec.statusToken || '-'}`,
         `Waktu Pencatatan  : ${rec.submittedAt || '-'}`,
         '',
         '[IDENTITAS & KONTAK]',
@@ -1684,6 +2277,7 @@
         `Nama Panggilan    : ${rec.namaPanggilan || '-'}`,
         `NIM               : ${rec.nim || '-'}`,
         `Angkatan/Semester : ${rec.angkatanSemester || '-'}`,
+        `Email             : ${rec.email || '-'}`,
         `No. WhatsApp      : ${rec.whatsapp || '-'}`,
         `IG / Medsos       : ${rec.instagram || '-'}`,
         `Domisili          : ${rec.domisili || '-'}`,
@@ -1784,61 +2378,268 @@
 
     // ==================== FUNGSI REKAP & EKSPOR MODE PANITIA ====================
     function getStoredApplicants() {
+      return adminApplicants;
+    }
+
+    let pendingLocalArchiveMerge = null;
+    let localArchiveReadToken = 0;
+
+    function exportLocalOprecArchive() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_APPLICANTS);
-        if (!raw) return [...DEFAULT_APPLICANTS];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_APPLICANTS];
-      } catch (err) {
-        console.error('Gagal membaca data pendaftar:', err);
-        return [...DEFAULT_APPLICANTS];
+        const archive = window.HimadigtaLocalArchive.createArchive(localStorage);
+        const exportedAt = new Date(archive.exportedAt);
+        const pad = (value) => String(value).padStart(2, '0');
+        const filenameDate = [
+          exportedAt.getFullYear(),
+          pad(exportedAt.getMonth() + 1),
+          pad(exportedAt.getDate())
+        ].join('-');
+        const filenameTime = [
+          pad(exportedAt.getHours()),
+          pad(exportedAt.getMinutes()),
+          pad(exportedAt.getSeconds())
+        ].join('');
+        triggerDownload(
+          JSON.stringify(archive, null, 2),
+          `backup-oprec-himadigta-${filenameDate}-${filenameTime}.json`,
+          'application/json;charset=utf-8'
+        );
+        showToast(`Backup lokal berhasil dibuat (${archive.exportedKeys.length} key). File hanya diunduh ke perangkat ini.`, 'success');
+      } catch (error) {
+        console.error('Backup lokal OPREC gagal dibuat:', error);
+        showToast(error.message || 'Backup lokal OPREC gagal dibuat.', 'error');
       }
     }
 
-    function restoreDefaultApplicants() {
-      localStorage.setItem(STORAGE_KEY_APPLICANTS, JSON.stringify(DEFAULT_APPLICANTS));
-      document.getElementById('applicantDetailCard').classList.add('hidden');
-      renderPanitiaStats();
-      renderApplicantsTable();
-      showToast('Data rekap awal telah dipulihkan.', 'info');
+    function setLocalArchiveText(id, text) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = text;
     }
 
-    function renderPanitiaStats() {
-      const list = getStoredApplicants();
-      const statsGrid = document.getElementById('panitiaStatsGrid');
+    function renderLocalArchiveStats(items) {
+      const summary = document.getElementById('localArchiveSummary');
+      if (!summary) return;
+      while (summary.firstChild) summary.removeChild(summary.firstChild);
+      items.forEach((item) => {
+        const box = document.createElement('div');
+        box.className = 'rounded-lg border border-slate-200 bg-white p-3';
+        const label = document.createElement('p');
+        label.className = 'text-slate-500';
+        label.textContent = item.label;
+        const value = document.createElement('p');
+        value.className = 'mt-1 text-lg font-bold text-slate-900';
+        value.textContent = String(item.value);
+        box.appendChild(label);
+        box.appendChild(value);
+        summary.appendChild(box);
+      });
+      summary.classList.remove('hidden');
+    }
 
-      statsGrid.innerHTML = ALL_DIVISIONS.map((divName) => {
-        const count = list.filter((item) => item.pilihanBidang1 === divName).length;
-        return `
+    function renderLocalArchiveIssues(id, issues) {
+      const list = document.getElementById(id);
+      if (!list) return;
+      while (list.firstChild) list.removeChild(list.firstChild);
+      issues.slice(0, 10).forEach((issue) => {
+        const item = document.createElement('li');
+        item.textContent = issue;
+        list.appendChild(item);
+      });
+      if (issues.length > 10) {
+        const item = document.createElement('li');
+        item.textContent = `dan ${issues.length - 10} temuan lainnya`;
+        list.appendChild(item);
+      }
+      list.classList.toggle('hidden', issues.length === 0);
+    }
+
+    function showLocalArchivePanel(fileName) {
+      const panel = document.getElementById('localArchivePreviewPanel');
+      if (panel) panel.classList.remove('hidden');
+      setLocalArchiveText('localArchiveFileName', fileName || '');
+      const summary = document.getElementById('localArchiveSummary');
+      if (summary) summary.classList.add('hidden');
+      const conflictDetails = document.getElementById('localArchiveConflictDetails');
+      if (conflictDetails) conflictDetails.classList.add('hidden');
+      renderLocalArchiveIssues('localArchiveValidationErrors', []);
+      renderLocalArchiveIssues('localArchiveConflictList', []);
+      const mergeButton = document.getElementById('localArchiveMergeButton');
+      if (mergeButton) {
+        mergeButton.disabled = true;
+        mergeButton.textContent = 'Gabungkan record baru';
+      }
+      setLocalArchiveText('localArchiveMergeNote', '');
+    }
+
+    function inspectLocalOprecArchive(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const readToken = localArchiveReadToken + 1;
+      localArchiveReadToken = readToken;
+      pendingLocalArchiveMerge = null;
+      showLocalArchivePanel(file.name);
+      if (file.size > 20 * 1024 * 1024) {
+        setLocalArchiveText('localArchiveValidationMessage', 'Ukuran file melebihi batas pemeriksaan 20 MB.');
+        renderLocalArchiveIssues('localArchiveValidationErrors', ['Pilih arsip yang lebih kecil atau pecah arsip sebelum diperiksa.']);
+        input.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (readToken !== localArchiveReadToken) return;
+        try {
+          const validation = window.HimadigtaLocalArchive.validateArchive(String(reader.result || ''));
+          if (!validation.valid) {
+            setLocalArchiveText('localArchiveValidationMessage', 'Arsip belum valid dan tidak dapat digabungkan.');
+            renderLocalArchiveIssues('localArchiveValidationErrors', validation.errors);
+            return;
+          }
+
+          const plan = window.HimadigtaLocalArchive.prepareMerge(validation.archive, localStorage);
+          pendingLocalArchiveMerge = plan;
+          const exportedKeys = validation.archive.exportedKeys;
+          setLocalArchiveText(
+            'localArchiveValidationMessage',
+            `Format valid · diekspor ${new Date(validation.archive.exportedAt).toLocaleString('id-ID')} · key: ${exportedKeys.length ? exportedKeys.join(', ') : 'tidak ada'}`
+          );
+          renderLocalArchiveStats([
+            { label: 'Pendaftar dalam arsip', value: validation.summary.applicantCount },
+            { label: 'Record baru', value: plan.newRecords },
+            { label: 'Duplikat record', value: plan.duplicateRecords },
+            { label: 'Konflik record', value: plan.conflicts.length }
+          ]);
+
+          const keyConflicts = plan.keyConflicts.filter((item) => item.kind === 'conflict');
+          const keyDuplicates = plan.keyConflicts.filter((item) => item.kind === 'duplicate');
+          const conflictLines = plan.conflicts.map((item) =>
+            `${item.key} · ID ${item.id} · field berbeda: ${item.fields.join(', ') || 'isi record'}`
+          );
+          keyConflicts.forEach((item) => conflictLines.push(`${item.key} · key lokal sudah ada dengan isi berbeda`));
+          const conflictDetails = document.getElementById('localArchiveConflictDetails');
+          if (conflictDetails) conflictDetails.classList.toggle('hidden', conflictLines.length === 0);
+          renderLocalArchiveIssues('localArchiveConflictList', conflictLines);
+
+          const mergeButton = document.getElementById('localArchiveMergeButton');
+          if (mergeButton) {
+            mergeButton.disabled = plan.writes.length === 0;
+            mergeButton.textContent = plan.newRecords
+              ? `Gabungkan ${plan.newRecords} record baru`
+              : 'Gabungkan key arsip baru';
+          }
+          const noteParts = [];
+          if (keyConflicts.length) noteParts.push(`${keyConflicts.length} key konflik dilewati`);
+          if (keyDuplicates.length) noteParts.push(`${keyDuplicates.length} key duplikat tidak diubah`);
+          if (plan.conflicts.length) noteParts.push('record konflik tidak akan ditimpa');
+          if (plan.writes.length === 0) noteParts.push('tidak ada perubahan yang dapat digabungkan');
+          setLocalArchiveText('localArchiveMergeNote', noteParts.join('; ') || 'Tidak ada key yang akan ditimpa.');
+        } catch (error) {
+          pendingLocalArchiveMerge = null;
+          setLocalArchiveText('localArchiveValidationMessage', 'Arsip tidak dapat diperiksa dengan data lokal saat ini.');
+          renderLocalArchiveIssues('localArchiveValidationErrors', [error.message || 'Pemeriksaan arsip gagal.']);
+        }
+      };
+      reader.onerror = () => {
+        if (readToken !== localArchiveReadToken) return;
+        pendingLocalArchiveMerge = null;
+        setLocalArchiveText('localArchiveValidationMessage', 'File arsip tidak dapat dibaca.');
+        renderLocalArchiveIssues('localArchiveValidationErrors', ['Periksa file lalu pilih kembali.']);
+      };
+      reader.readAsText(file);
+      input.value = '';
+    }
+
+    function approveLocalArchiveMerge() {
+      if (!pendingLocalArchiveMerge) return;
+      const plan = pendingLocalArchiveMerge;
+      const keyConflicts = plan.keyConflicts.filter((item) => item.kind === 'conflict').length;
+      const duplicateKeys = plan.keyConflicts.filter((item) => item.kind === 'duplicate').length;
+      const message = [
+        `Tambahkan ${plan.newRecords} record pendaftar baru?`,
+        `${plan.duplicateRecords} record duplikat tidak ditambahkan.`,
+        `${plan.conflicts.length} record konflik dan ${keyConflicts} key konflik akan dilewati, tanpa menimpa data lokal.`,
+        `${duplicateKeys} key yang identik tidak akan diubah.`
+      ].join('\n');
+      if (!window.confirm(message)) return;
+
+      const button = document.getElementById('localArchiveMergeButton');
+      if (button) button.disabled = true;
+      try {
+        const result = window.HimadigtaLocalArchive.applyMerge(plan, localStorage);
+        pendingLocalArchiveMerge = null;
+        showToast(`Penggabungan lokal selesai. ${result.newRecords} record baru ditambahkan; data lama dipertahankan.`, 'success');
+        cancelLocalArchiveImport();
+      } catch (error) {
+        pendingLocalArchiveMerge = null;
+        setLocalArchiveText('localArchiveValidationMessage', error.message || 'Penggabungan arsip gagal.');
+        setLocalArchiveText('localArchiveMergeNote', 'Arsip belum digabungkan. Periksa kembali kondisi penyimpanan lokal sebelum mencoba lagi.');
+        renderLocalArchiveIssues('localArchiveValidationErrors', [error.message || 'Penggabungan arsip gagal.']);
+      }
+    }
+
+    function cancelLocalArchiveImport() {
+      localArchiveReadToken += 1;
+      pendingLocalArchiveMerge = null;
+      const panel = document.getElementById('localArchivePreviewPanel');
+      if (panel) panel.classList.add('hidden');
+      const input = document.getElementById('localArchiveFileInput');
+      if (input) input.value = '';
+    }
+
+    async function renderPanitiaStats() {
+      try {
+        const response = await fetch('/api/admin/stats');
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Statistik belum dapat dimuat.');
+        const statsGrid = document.getElementById('panitiaStatsGrid');
+        statsGrid.innerHTML = `
           <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
-            <div class="text-xs font-semibold text-slate-500">${escapeHtml(divName)}</div>
-            <div class="text-2xl font-extrabold text-slate-900 mt-1">${count}</div>
-            <div class="text-[11px] text-slate-400">Pilihan 1</div>
+            <div class="text-xs font-semibold text-slate-500">Total Pendaftar</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${Number(data.total) || 0}</div>
+            <div class="text-[11px] text-slate-400">Seluruh status</div>
           </div>
+          ${data.byDivision.map((item) => `
+            <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+              <div class="text-xs font-semibold text-slate-500">${escapeHtml(item.division)}</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${Number(item.total) || 0}</div>
+              <div class="text-[11px] text-slate-400">Pilihan 1</div>
+            </div>
+          `).join('')}
         `;
-      }).join('');
+        document.getElementById('panitiaCohortStats').innerHTML = data.byCohort.length
+          ? data.byCohort.map((item) => `<div class="flex justify-between gap-4"><span>${escapeHtml(item.cohort)}</span><strong>${Number(item.total) || 0}</strong></div>`).join('')
+          : '<p>Belum ada data.</p>';
+        document.getElementById('panitiaStatusStats').innerHTML = data.byStatus.length
+          ? data.byStatus.map((item) => `<div class="flex justify-between gap-4"><span>${escapeHtml(item.status)}</span><strong>${Number(item.total) || 0}</strong></div>`).join('')
+          : '<p>Belum ada data.</p>';
+      } catch (error) {
+        console.error('Statistik gagal dimuat:', error);
+        document.getElementById('panitiaStatsGrid').innerHTML = '<div class="col-span-full rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Statistik gagal dimuat dari server.</div>';
+      }
     }
 
     function renderApplicantsTable() {
       const list = getStoredApplicants();
       const query = (document.getElementById('searchApplicantInput')?.value || '').trim().toLowerCase();
       const filterDiv = document.getElementById('filterBidangSelect')?.value || 'ALL';
+      const filterStatus = document.getElementById('filterStatusSelect')?.value || 'ALL';
       const tbody = document.getElementById('applicantsTableBody');
 
       const filtered = list.filter((item) => {
         const matchesDiv = filterDiv === 'ALL' || item.pilihanBidang1 === filterDiv;
+        const matchesStatus = filterStatus === 'ALL' || item.status === filterStatus;
         const matchesQuery =
           !query ||
           (item.namaLengkap || '').toLowerCase().includes(query) ||
           (item.nim || '').toLowerCase().includes(query) ||
           (item.namaPanggilan || '').toLowerCase().includes(query);
-        return matchesDiv && matchesQuery;
+        return matchesDiv && matchesStatus && matchesQuery;
       });
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-8 px-4 text-center text-slate-500 text-sm">
+            <td colspan="7" class="py-8 px-4 text-center text-slate-500 text-sm">
               Tidak ada data pendaftar yang sesuai dengan filter.
             </td>
           </tr>
@@ -1867,6 +2668,9 @@
           <td class="py-3 px-3.5 text-xs text-slate-700">
             ${escapeHtml(item.kesediaanWaktu)}
           </td>
+          <td class="py-3 px-3.5 text-xs">
+            <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">${escapeHtml(item.status)}</span>
+          </td>
           <td class="py-3 px-3.5 text-right">
             <button
               type="button"
@@ -1880,13 +2684,14 @@
       `).join('');
     }
 
-    function showApplicantDetail(id) {
+    async function showApplicantDetail(id) {
       const list = getStoredApplicants();
       const item = list.find((x) => x.id === id);
       const card = document.getElementById('applicantDetailCard');
       if (!item || !card) return;
 
       const divConfig = BIDANG_QUESTIONS[item.pilihanBidang1];
+      const secondDivision = item.divisions.find((division) => division.preference === 2);
       let dynHtml = '';
       if (divConfig) {
         dynHtml = `
@@ -1907,9 +2712,9 @@
       card.innerHTML = `
         <div class="flex items-start justify-between gap-3 mb-3">
           <div>
-            <span class="text-xs font-semibold text-brand-700">ID: ${escapeHtml(item.id)} • ${escapeHtml(item.submittedAt || '')}</span>
+            <span class="text-xs font-semibold text-brand-700">Registrasi: ${escapeHtml(item.registrationCode)} • ${escapeHtml(item.submittedAt || '')}</span>
             <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.namaLengkap)} (${escapeHtml(item.namaPanggilan)})</h3>
-            <p class="text-xs text-slate-500">NIM ${escapeHtml(item.nim)} • ${escapeHtml(item.angkatanSemester)} • WA: ${escapeHtml(item.whatsapp)} • Domisili: ${escapeHtml(item.domisili)}</p>
+            <p class="text-xs text-slate-500">NIM ${escapeHtml(item.nim)} • ${escapeHtml(item.angkatanSemester)} • Email: ${escapeHtml(item.email || '-')} • WA: ${escapeHtml(item.whatsapp || '-')} • Domisili: ${escapeHtml(item.domisili)}</p>
           </div>
           <button
             type="button"
@@ -1922,7 +2727,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
           <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1">
-            <p><strong class="text-slate-900">Bidang 1:</strong> ${escapeHtml(item.pilihanBidang1)} | <strong class="text-slate-900">Bidang 2:</strong> ${escapeHtml(item.pilihanBidang2 || '-')}</p>
+            <p><strong class="text-slate-900">Bidang 1:</strong> ${escapeHtml(item.pilihanBidang1)} | <strong class="text-slate-900">Bidang 2:</strong> ${escapeHtml(secondDivision?.name || '-')}</p>
             <p><strong class="text-slate-900">Alasan Bidang:</strong> ${escapeHtml(item.alasanBidang)}</p>
             <p><strong class="text-slate-900">Motivasi:</strong> ${escapeHtml(item.motivasi)}</p>
             <p><strong class="text-slate-900">Peran HIMADIGTA:</strong> ${escapeHtml(item.peranHimadigta)}</p>
@@ -1934,10 +2739,330 @@
             <p><strong class="text-slate-900">Catatan:</strong> ${escapeHtml(item.catatanTambahan || '-')}</p>
           </div>
         </div>
+        ${['super_admin', 'panitia_seleksi'].includes(currentAdminRole) ? `
+          <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+            <h4 class="text-sm font-bold text-slate-900">Riwayat status &amp; catatan internal</h4>
+            <div class="mt-2 space-y-2 text-xs text-slate-600">
+              ${(item.selectionHistory || []).map((entry) => `
+                <div class="rounded-lg bg-slate-50 p-2">
+                  <strong>${escapeHtml(entry.oldStatus || 'Pendaftaran baru')} → ${escapeHtml(entry.newStatus)}</strong>
+                  • ${escapeHtml(entry.actor || 'Sistem')}
+                  • ${escapeHtml(new Date(entry.changedAt).toLocaleString('id-ID'))}
+                  <div>${escapeHtml(entry.note || '-')}</div>
+                </div>
+              `).join('') || '<p>Belum ada riwayat.</p>'}
+            </div>
+          </div>
+        ` : ''}
+        ${['super_admin', 'panitia_seleksi'].includes(currentAdminRole) ? `
+          <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+            <label for="applicantStatusInput" class="block text-xs font-semibold text-slate-700 mb-1">Status seleksi</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="applicantStatusInput" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                ${['Menunggu', 'Lolos Administrasi', 'Tidak Lolos Administrasi', 'Menunggu Wawancara', 'Lolos Wawancara', 'Tidak Lolos Wawancara', 'Diterima', 'Ditolak'].map((status) => `<option ${item.status === status ? 'selected' : ''}>${escapeHtml(status)}</option>`).join('')}
+              </select>
+              <input id="applicantStatusNote" maxlength="2000" placeholder="Catatan internal (opsional)" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <button type="button" onclick="updateApplicantStatus('${escapeHtml(item.id)}')" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Simpan status</button>
+            </div>
+          </div>
+        ` : ''}
+        ${currentAdminRole === 'super_admin' ? `
+          <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+            <h4 class="text-sm font-bold text-slate-900">Hasil akhir &amp; tanggal pengumuman</h4>
+            <div class="mt-2 flex flex-col sm:flex-row gap-2">
+              <select id="announcementResultInput" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="" ${!item.announcement_result ? 'selected' : ''}>Pilih hasil akhir</option>
+            <option value="Diterima" ${item.announcement_result === 'Diterima' ? 'selected' : ''}>Diterima</option>
+                <option value="Ditolak" ${item.announcement_result === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+              </select>
+              <input id="announcementAtInput" type="datetime-local" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <button type="button" onclick="scheduleFinalAnnouncement('${escapeHtml(item.id)}')" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Jadwalkan pengumuman</button>
+            </div>
+            ${item.announcement_at ? `<p class="mt-2 text-xs text-slate-500">Tanggal: ${escapeHtml(new Date(item.announcement_at).toLocaleString('id-ID'))}; hasil baru ditampilkan setelah tanggal tersebut.</p>` : ''}
+          </div>
+        ` : ''}
+        ${['super_admin', 'panitia_seleksi'].includes(currentAdminRole) ? `
+          <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+            <h4 class="text-sm font-bold text-slate-900">Jadwal wawancara</h4>
+            <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <input id="interviewStartsAt" type="datetime-local" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input id="interviewEndsAt" type="datetime-local" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <input id="interviewLocation" maxlength="500" placeholder="Lokasi atau tautan" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <select id="interviewAssignee" class="rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="">Pilih pewawancara</option></select>
+            </div>
+            <button type="button" onclick="saveInterviewSchedule('${escapeHtml(item.id)}')" class="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Simpan jadwal</button>
+          </div>
+        ` : ''}
+        ${item.interview ? `
+          <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
+            <strong>Jadwal:</strong> ${escapeHtml(new Date(item.interview.startsAt).toLocaleString('id-ID'))}–${escapeHtml(new Date(item.interview.endsAt).toLocaleString('id-ID'))}
+            • ${escapeHtml(item.interview.location)} • Kehadiran: ${escapeHtml(item.interview.attendance)}
+            ${currentAdminRole === 'pewawancara' ? `
+              <div class="mt-2 flex gap-2">
+                <select id="attendance-${escapeHtml(item.interview.id)}" class="rounded-lg border border-slate-300 px-2 py-1">
+                  ${['Menunggu', 'Hadir', 'Tidak Hadir'].map((state) => `<option ${item.interview.attendance === state ? 'selected' : ''}>${state}</option>`).join('')}
+                </select>
+                <button type="button" onclick="updateInterviewAttendance('${escapeHtml(item.interview.id)}')" class="rounded-lg bg-brand-600 px-3 py-1 text-white">Simpan kehadiran</button>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+        ${['super_admin', 'panitia_seleksi', 'pewawancara'].includes(currentAdminRole) ? `
+          <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+            <h4 class="text-sm font-bold text-slate-900">Penilaian Wawancara (skala 1–5)</h4>
+            <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${[
+                ['motivasi', 'Motivasi'], ['komitmen', 'Komitmen'], ['komunikasi', 'Komunikasi'],
+                ['tanggungJawab', 'Tanggung jawab'], ['berpikir', 'Kemampuan berpikir'], ['kesesuaianBidang', 'Kesesuaian bidang']
+              ].map(([key, label]) => `
+                <label class="text-xs font-medium text-slate-700">${label}
+                  <select id="score-${key}" class="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm">
+                    <option value="">Pilih nilai</option>${[1, 2, 3, 4, 5].map((score) => `<option value="${score}">${score}</option>`).join('')}
+                  </select>
+                </label>
+              `).join('')}
+            </div>
+            <textarea id="interviewScoreNotes" maxlength="3000" rows="2" placeholder="Catatan pewawancara" class="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            <button type="button" onclick="saveInterviewScore('${escapeHtml(item.id)}')" class="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Simpan penilaian</button>
+            <div id="interviewScoreSummary" class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600">Memuat rekap nilai...</div>
+          </div>
+        ` : ''}
         ${dynHtml}
       `;
       card.classList.remove('hidden');
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (item.announcement_at) {
+        const announcementDate = document.getElementById('announcementAtInput');
+        if (announcementDate) announcementDate.value = toLocalDateTimeInput(item.announcement_at);
+      }
+      if (['super_admin', 'panitia_seleksi'].includes(currentAdminRole)) {
+        await loadInterviewers(item.interview);
+      }
+      if (['super_admin', 'panitia_seleksi', 'pewawancara'].includes(currentAdminRole)) {
+        await loadInterviewScores(item.id);
+      }
+    }
+
+    async function loadInterviewers(interview) {
+      try {
+        const response = await fetch('/api/admin/users');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Daftar pewawancara gagal dimuat.');
+        const select = document.getElementById('interviewAssignee');
+        if (!select) return;
+        select.innerHTML = '<option value="">Pilih pewawancara</option>' + result.users
+          .filter((user) => user.role === 'pewawancara' && user.active)
+          .map((user) => `<option value="${escapeHtml(user.id)}" ${interview?.interviewerId === user.id ? 'selected' : ''}>${escapeHtml(user.email)}</option>`)
+          .join('');
+        const startsAt = document.getElementById('interviewStartsAt');
+        const endsAt = document.getElementById('interviewEndsAt');
+        const location = document.getElementById('interviewLocation');
+        if (interview && startsAt && endsAt && location) {
+          startsAt.value = toLocalDateTimeInput(interview.startsAt);
+          endsAt.value = toLocalDateTimeInput(interview.endsAt);
+          location.value = interview.location;
+        }
+      } catch (error) {
+        showToast(error.message || 'Pewawancara gagal dimuat.', 'error');
+      }
+    }
+
+    async function saveInterviewSchedule(applicantId) {
+      const localDate = document.getElementById('interviewStartsAt').value;
+      const startsAt = new Date(localDate);
+      const localEnd = document.getElementById('interviewEndsAt').value;
+      const endsAt = new Date(localEnd);
+      if (!localDate || !localEnd || !Number.isFinite(startsAt.getTime()) ||
+          !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt) {
+        showToast('Pilih waktu mulai dan selesai wawancara yang valid.', 'error');
+        return;
+      }
+      try {
+        const response = await fetch('/api/admin/interviews', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            applicantId,
+            startsAt: startsAt.toISOString(),
+            endsAt: endsAt.toISOString(),
+            location: document.getElementById('interviewLocation').value,
+            interviewerId: document.getElementById('interviewAssignee').value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Jadwal wawancara gagal disimpan.');
+        showToast('Jadwal wawancara berhasil disimpan.', 'success');
+        await refreshApplicants();
+        await showApplicantDetail(applicantId);
+      } catch (error) {
+        showToast(error.message || 'Jadwal wawancara gagal disimpan.', 'error');
+      }
+    }
+
+    function toLocalDateTimeInput(value) {
+      const date = new Date(value);
+      date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+      return date.toISOString().slice(0, 16);
+    }
+
+    async function updateInterviewAttendance(interviewId) {
+      try {
+        const response = await fetch('/api/admin/interviews', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            interviewId,
+            attendance: document.getElementById(`attendance-${interviewId}`).value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Kehadiran gagal diperbarui.');
+        showToast('Kehadiran wawancara diperbarui.', 'success');
+        await refreshApplicants();
+        const item = adminApplicants.find((applicant) => applicant.interview?.id === interviewId);
+        if (item) await showApplicantDetail(item.id);
+      } catch (error) {
+        showToast(error.message || 'Kehadiran gagal diperbarui.', 'error');
+      }
+    }
+
+    async function loadInterviewScores(applicantId) {
+      const summary = document.getElementById('interviewScoreSummary');
+      if (!summary) return;
+      try {
+        const response = await fetch(`/api/admin/scores?applicantId=${encodeURIComponent(applicantId)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Nilai belum dapat dimuat.');
+        const ownScore = result.scores.find((score) => score.assessor === currentAdminEmail);
+        if (ownScore) {
+          const ownValues = {
+            motivasi: ownScore.motivasi,
+            komitmen: ownScore.komitmen,
+            komunikasi: ownScore.komunikasi,
+            tanggungJawab: ownScore.tanggung_jawab,
+            berpikir: ownScore.kemampuan_berpikir,
+            kesesuaianBidang: ownScore.kesesuaian_bidang
+          };
+          Object.entries(ownValues).forEach(([key, value]) => {
+            const field = document.getElementById(`score-${key}`);
+            if (field) field.value = String(value);
+          });
+          document.getElementById('interviewScoreNotes').value = ownScore.notes || '';
+        }
+        summary.innerHTML = `
+          <div class="font-semibold text-slate-800">Rata-rata: ${result.average === null ? 'Belum ada nilai' : Number(result.average).toFixed(2) + ' / 5'}</div>
+          ${result.scores.map((score) => `
+            <div class="mt-2 rounded-lg bg-slate-50 p-2">
+              <div>${escapeHtml(score.assessor)} • ${escapeHtml(new Date(score.updated_at).toLocaleString('id-ID'))}</div>
+              <div>Motivasi ${score.motivasi}, komitmen ${score.komitmen}, komunikasi ${score.komunikasi}, tanggung jawab ${score.tanggung_jawab}, berpikir ${score.kemampuan_berpikir}, kesesuaian bidang ${score.kesesuaian_bidang}</div>
+              <div>Catatan: ${escapeHtml(score.notes || '-')}</div>
+            </div>
+          `).join('')}
+        `;
+      } catch (error) {
+        summary.textContent = error.message || 'Nilai belum dapat dimuat.';
+      }
+    }
+
+    async function saveInterviewScore(applicantId) {
+      const values = {};
+      for (const key of ['motivasi', 'komitmen', 'komunikasi', 'tanggungJawab', 'berpikir', 'kesesuaianBidang']) {
+        const value = Number(document.getElementById(`score-${key}`).value);
+        if (!Number.isInteger(value) || value < 1 || value > 5) {
+          showToast('Isi seluruh indikator penilaian dengan nilai 1–5.', 'error');
+          return;
+        }
+        values[key] = value;
+      }
+      try {
+        const response = await fetch('/api/admin/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            applicantId,
+            scores: values,
+            notes: document.getElementById('interviewScoreNotes').value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Penilaian gagal disimpan.');
+        showToast('Penilaian wawancara tersimpan.', 'success');
+        await loadInterviewScores(applicantId);
+      } catch (error) {
+        showToast(error.message || 'Penilaian gagal disimpan.', 'error');
+      }
+    }
+
+    async function updateApplicantStatus(applicantId) {
+      try {
+        const response = await fetch('/api/admin/selection', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            applicantId,
+            status: document.getElementById('applicantStatusInput').value,
+            note: document.getElementById('applicantStatusNote').value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Perubahan status gagal disimpan.');
+        showToast('Status seleksi berhasil diperbarui.', 'success');
+        await refreshApplicants();
+        showApplicantDetail(applicantId);
+      } catch (error) {
+        showToast(error.message || 'Perubahan status gagal.', 'error');
+      }
+    }
+
+    async function scheduleFinalAnnouncement(applicantId) {
+      const localDate = document.getElementById('announcementAtInput').value;
+      const date = new Date(localDate);
+      if (!localDate || !Number.isFinite(date.getTime())) {
+        showToast('Pilih tanggal dan waktu pengumuman yang valid.', 'error');
+        return;
+      }
+      try {
+        const response = await fetch('/api/admin/announcement', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            applicantId,
+            result: document.getElementById('announcementResultInput').value,
+            announceAt: date.toISOString()
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Hasil akhir belum dapat dijadwalkan.');
+        showToast('Hasil akhir dan waktu pengumuman tersimpan.', 'success');
+        await refreshApplicants();
+        await showApplicantDetail(applicantId);
+      } catch (error) {
+        showToast(error.message || 'Hasil akhir belum dapat dijadwalkan.', 'error');
+      }
+    }
+
+    async function loadAdminActivity() {
+      const panel = document.getElementById('adminActivityPanel');
+      panel.classList.toggle('hidden');
+      if (panel.classList.contains('hidden')) return;
+      const list = document.getElementById('adminActivityList');
+      list.textContent = 'Memuat riwayat...';
+      try {
+        const response = await fetch('/api/admin/activity');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Riwayat aktivitas belum dapat dimuat.');
+        list.innerHTML = result.activity.length
+          ? result.activity.map((entry) => `
+            <div class="rounded-lg border border-slate-100 p-2">
+              <strong>${escapeHtml(entry.action)}</strong> • ${escapeHtml(entry.actor || 'Sistem')}
+              <span class="text-slate-400">${escapeHtml(new Date(entry.created_at).toLocaleString('id-ID'))}</span>
+              <div>${escapeHtml(entry.entity_type)} ${escapeHtml(entry.entity_id || '')}</div>
+            </div>
+          `).join('')
+          : '<p>Belum ada aktivitas.</p>';
+      } catch (error) {
+        list.textContent = error.message || 'Riwayat aktivitas gagal dimuat.';
+      }
     }
 
     function exportAllApplicantsJSON() {
@@ -1957,7 +3082,8 @@
     }
 
     function escapeCsvCell(val) {
-      const str = String(val ?? '');
+      let str = String(val ?? '');
+      if (/^[\s]*[=+\-@]/.test(str)) str = `'${str}`;
       const escaped = str.replace(/"/g, '""');
       return `"${escaped}"`;
     }
@@ -1970,26 +3096,54 @@
       }
 
       const headers = [
-        'ID', 'Waktu Daftar', 'Nama Lengkap', 'Nama Panggilan', 'NIM',
+        'Kode Registrasi', 'Waktu Daftar', 'Nama Lengkap', 'Nama Panggilan', 'NIM', 'Email',
         'Angkatan/Semester', 'No WhatsApp', 'IG/Medsos', 'Domisili',
         'Pilihan Bidang 1', 'Pilihan Bidang 2', 'Alasan Bidang',
         'Motivasi', 'Peran HIMADIGTA', 'Kesediaan Waktu',
         'Kesibukan Lain', 'Kelebihan & Pengembangan', 'Jadwal Wawancara',
-        'Catatan Tambahan'
+        'Catatan Tambahan', 'Status Seleksi', 'Jawaban Khusus Bidang', 'Jadwal Terpilih'
       ];
 
       const rows = list.map((item) => [
-        item.id, item.submittedAt, item.namaLengkap, item.namaPanggilan, item.nim,
+        item.registrationCode, item.submittedAt, item.namaLengkap, item.namaPanggilan, item.nim, item.email,
         item.angkatanSemester, item.whatsapp, item.instagram, item.domisili,
         item.pilihanBidang1, item.pilihanBidang2, item.alasanBidang,
         item.motivasi, item.peranHimadigta, item.kesediaanWaktu,
         item.kesibukanLain, item.kelebihanPengembangan, item.jadwalWawancara,
-        item.catatanTambahan
+        item.catatanTambahan, item.status, JSON.stringify(item.dynamicAnswers || {}),
+        item.interview ? JSON.stringify(item.interview) : ''
       ]);
 
       const csv = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n');
       triggerDownload(csv, 'rekap-pendaftar-himadigta-unaic.csv', 'text/csv;charset=utf-8;');
       showToast(`Rekap ${list.length} pendaftar berhasil diekspor (CSV).`, 'success');
+    }
+
+    async function exportAllApplicantsXLSX() {
+      const button = document.getElementById('exportXlsxButton');
+      if (button) button.disabled = true;
+      try {
+        const response = await fetch('/api/admin/export-xlsx');
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result.error || 'Ekspor Excel gagal.');
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'rekap-pendaftar-himadigta-unaic.xlsx';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Rekap berhasil diekspor ke Excel.', 'success');
+      } catch (error) {
+        console.error('Ekspor Excel gagal:', error);
+        showToast(error.message || 'Ekspor Excel gagal.', 'error');
+      } finally {
+        if (button) button.disabled = false;
+      }
     }
 
     function buildGoogleFormStructureText() {
@@ -2001,6 +3155,7 @@
         '- Nama Lengkap',
         '- Nama Panggilan',
         '- NIM',
+        '- Email aktif',
         '- Angkatan / Semester',
         '- Nomor WhatsApp Aktif',
         '- Username Instagram / Media Sosial',
