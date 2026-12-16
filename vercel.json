@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/api/admin/:route(selection|interviews|interview-info|scores|stats|announcement|activity|users|export-xlsx)",
+      "destination": "/api/admin/router?route=:route"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
