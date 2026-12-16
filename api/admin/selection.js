@@ -3,8 +3,9 @@ const { requireRole } = require('../../lib/security');
 
 const STATUSES = [
   'Menunggu', 'Lolos Administrasi', 'Tidak Lolos Administrasi',
-  'Menunggu Wawancara', 'Lolos Wawancara', 'Tidak Lolos Wawancara',
-  'Diterima', 'Ditolak'
+  'Menunggu Wawancara', 'Menunggu wawancara', 'Sudah dijadwalkan',
+  'Sudah diwawancarai', 'Lolos Wawancara', 'Tidak Lolos Wawancara',
+  'Lolos', 'Tidak lolos', 'Diterima', 'Ditolak'
 ];
 
 module.exports = async function selection(req, res) {

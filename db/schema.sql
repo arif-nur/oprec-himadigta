@@ -40,7 +40,9 @@ CREATE TABLE IF NOT EXISTS applicants (
   privacy_consent_at timestamptz NOT NULL,
   status text NOT NULL DEFAULT 'Menunggu' CHECK (status IN (
     'Menunggu','Lolos Administrasi','Tidak Lolos Administrasi',
-    'Menunggu Wawancara','Lolos Wawancara','Tidak Lolos Wawancara','Diterima','Ditolak'
+    'Menunggu Wawancara','Menunggu wawancara','Sudah dijadwalkan',
+    'Sudah diwawancarai','Lolos Wawancara','Tidak Lolos Wawancara',
+    'Lolos','Tidak lolos','Diterima','Ditolak'
   )),
   announcement_result text CHECK (announcement_result IS NULL OR announcement_result IN ('Diterima','Ditolak')),
   announcement_at timestamptz,
@@ -173,3 +175,21 @@ CREATE INDEX IF NOT EXISTS applicant_divisions_division_idx ON applicant_divisio
 CREATE INDEX IF NOT EXISTS selection_history_applicant_idx ON selection_history (applicant_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS admin_activity_created_idx ON admin_activity_log (created_at DESC);
 CREATE INDEX IF NOT EXISTS api_rate_limits_window_idx ON api_rate_limits (window_started_at);
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'applicants_status_check'
+      AND conrelid = 'applicants'::regclass
+  ) THEN
+    ALTER TABLE applicants DROP CONSTRAINT applicants_status_check;
+  END IF;
+  ALTER TABLE applicants ADD CONSTRAINT applicants_status_check
+    CHECK (status IN (
+      'Menunggu','Lolos Administrasi','Tidak Lolos Administrasi',
+      'Menunggu Wawancara','Menunggu wawancara','Sudah dijadwalkan',
+      'Sudah diwawancarai','Lolos Wawancara','Tidak Lolos Wawancara',
+      'Lolos','Tidak lolos','Diterima','Ditolak'
+    ));
+END $$;

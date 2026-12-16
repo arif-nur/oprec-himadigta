@@ -28,7 +28,7 @@ module.exports = async function applicants(req, res) {
               a.announcement_result, a.announcement_at,
               (SELECT jsonb_build_object(
                 'id', i.id, 'startsAt', i.starts_at, 'endsAt', i.ends_at, 'location', i.location,
-                'room', i.room, 'status', i.interview_status,
+                'room', i.room, 'attendance', i.attendance, 'status', i.interview_status,
                 'internalNotes', CASE WHEN $7::boolean THEN i.internal_notes ELSE '' END,
                 'interviewerId', i.interviewer_id
               ) FROM interviews i WHERE i.applicant_id = a.id) AS interview,
