@@ -149,6 +149,7 @@
           <a href="#infoOprecSection" onclick="navigatePublicSection('infoOprecSection'); return false;" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-700 hover:bg-brand-50/70 transition">Informasi OPREC</a>
           <a href="#divisiSection" onclick="navigatePublicSection('divisiSection'); return false;" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-700 hover:bg-brand-50/70 transition">Divisi</a>
           <a href="#alurPendaftaranSection" onclick="navigatePublicSection('alurPendaftaranSection'); return false;" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-700 hover:bg-brand-50/70 transition">Alur Pendaftaran</a>
+          <a href="#statusLookupSection" onclick="navigatePublicSection('statusLookupSection'); return false;" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-brand-700 hover:bg-brand-50/70 transition">Cek Status</a>
           <a href="#oprecForm" onclick="navigatePublicSection('oprecForm'); return false;" class="ml-1 px-3.5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition">Daftar Sekarang</a>
         </nav>
 
@@ -189,6 +190,7 @@
         <a href="#infoOprecSection" onclick="navigatePublicSection('infoOprecSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Informasi OPREC</a>
         <a href="#divisiSection" onclick="navigatePublicSection('divisiSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Divisi</a>
         <a href="#alurPendaftaranSection" onclick="navigatePublicSection('alurPendaftaranSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Alur Pendaftaran</a>
+        <a href="#statusLookupSection" onclick="navigatePublicSection('statusLookupSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Cek Status</a>
         <a href="#oprecForm" onclick="navigatePublicSection('oprecForm'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-semibold bg-brand-600 text-white hover:bg-brand-700 transition">Daftar Sekarang</a>
       </nav>
     </div>
@@ -434,16 +436,16 @@
         </div>
       </section>
 
-      <section id="statusLookupSection" class="mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+      <section id="statusLookupSection" class="scroll-mt-24 mb-6 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6" aria-labelledby="statusLookupTitle">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Periksa Status Pendaftaran</h2>
-            <p class="text-sm text-slate-500 mt-1">Gunakan nomor registrasi dan kode verifikasi pribadi yang ditampilkan setelah pendaftaran berhasil.</p>
+            <h2 id="statusLookupTitle" class="text-lg font-bold text-slate-900">Cek Status Pendaftaran</h2>
+            <p class="text-sm text-slate-500 mt-1">Masukkan nomor registrasi dan kode verifikasi pribadi yang diberikan setelah pendaftaran berhasil untuk melihat perkembangan seleksi.</p>
           </div>
           <form id="statusLookupForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:max-w-2xl">
             <input id="statusRegistrationCode" required maxlength="20" autocomplete="off" placeholder="Nomor registrasi (HMD-...)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none" />
             <input id="statusVerificationToken" required minlength="32" maxlength="128" autocomplete="off" placeholder="Kode verifikasi rahasia" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none" />
-            <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold">Periksa</button>
+            <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-semibold">Cek Status</button>
           </form>
         </div>
         <div id="statusLookupResult" class="hidden mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm" role="status"></div>
@@ -815,25 +817,23 @@
               </span>
               <div>
                 <h2 class="text-lg font-bold text-slate-900">Jadwal Wawancara &amp; Persetujuan</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Cantumkan waktu luang wawancara dan konfirmasi kebenaran data pendaftaran.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pelajari ketentuan wawancara resmi dan konfirmasi kebenaran data pendaftaran.</p>
               </div>
             </div>
 
             <div class="space-y-4">
-              <!-- Jadwal Luang Wawancara -->
+              <!-- Jadwal Wawancara Ditentukan Panitia -->
               <div>
-                <label for="jadwalWawancara" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                  Jadwal Luang untuk Wawancara <span class="text-rose-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="jadwalWawancara"
-                  name="jadwalWawancara"
-                  required
-                  placeholder="Contoh: Rabu & Jumat pukul 15.30 - 17.30 WIB, atau Sabtu pagi"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
-                />
-                <p class="error-msg hidden text-xs text-rose-600 mt-1"></p>
+                <div class="block text-sm font-semibold text-slate-700 mb-1.5">Jadwal Wawancara Resmi</div>
+                <div class="rounded-xl border border-brand-200 bg-brand-50/60 p-4 text-sm text-slate-700">
+                  <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div><span class="block text-xs font-semibold uppercase tracking-wider text-brand-700">Tanggal</span><strong class="mt-0.5 block text-slate-900">22 Desember 2026</strong></div>
+                    <div><span class="block text-xs font-semibold uppercase tracking-wider text-brand-700">Metode</span><strong class="mt-0.5 block text-slate-900">Offline / tatap muka</strong></div>
+                    <div><span class="block text-xs font-semibold uppercase tracking-wider text-brand-700">Lokasi</span><strong class="mt-0.5 block text-slate-900">Kampus UNAIC</strong></div>
+                  </div>
+                  <p class="mt-3 text-xs text-slate-600">Peserta wajib hadir secara langsung di kampus. Jam dan ruang akan diumumkan oleh panitia.</p>
+                </div>
+                <input type="hidden" id="jadwalWawancara" name="jadwalWawancara" value="Wawancara ditetapkan panitia: 22 Desember 2026, Offline, Kampus UNAIC." />
               </div>
 
               <!-- Pesan / Harapan / Catatan Tambahan -->
@@ -1830,9 +1830,9 @@
     function renderPublicInterviewInfo(info) {
       if (!info || typeof info !== 'object') throw new Error('Data informasi wawancara tidak valid.');
       const values = {
-        publicInterviewDate: formatInterviewDate(getInterviewInfoValue(info, 'interviewDate', 'interview_date')),
-        publicInterviewMethod: getInterviewInfoValue(info, 'method', 'method') || 'Belum diumumkan',
-        publicInterviewLocation: getInterviewInfoValue(info, 'location', 'location') || 'Belum diumumkan',
+        publicInterviewDate: '22 Desember 2026',
+        publicInterviewMethod: 'Offline / tatap muka',
+        publicInterviewLocation: 'Kampus Universitas Al-Irsyad Cilacap (UNAIC)',
         publicInterviewTime: getInterviewInfoValue(info, 'startTime', 'start_time') || 'Belum diumumkan',
         publicInterviewRoom: getInterviewInfoValue(info, 'room', 'room') || 'Belum diumumkan',
         publicInterviewEquipment: getInterviewInfoValue(info, 'equipment', 'equipment') || 'Belum ada informasi tambahan.',
@@ -2061,7 +2061,7 @@
         { id: 'peranHimadigta', val: data.peranHimadigta, msg: 'Pendapat mengenai peran HIMADIGTA wajib diisi.' },
         { id: 'kesibukanLain', val: data.kesibukanLain, msg: 'Informasi kesibukan/organisasi lain wajib diisi.' },
         { id: 'kelebihanPengembangan', val: data.kelebihanPengembangan, msg: 'Kelebihan dan hal yang ingin dikembangkan wajib diisi.' },
-        { id: 'jadwalWawancara', val: data.jadwalWawancara, msg: 'Jadwal luang wawancara wajib diisi.' }
+        { id: 'jadwalWawancara', val: data.jadwalWawancara, msg: 'Informasi wawancara resmi wajib tersedia.' }
       ];
 
       for (const item of requiredFields) {
@@ -2458,7 +2458,7 @@
 
       const form = document.getElementById('oprecForm');
       Object.entries(draft).forEach(([name, value]) => {
-        if (name === 'dynamicAnswers' || name === 'kesediaanWaktu' || name === 'pernyataanBenar' || name === 'persetujuanPrivasi') return;
+        if (name === 'dynamicAnswers' || name === 'kesediaanWaktu' || name === 'jadwalWawancara' || name === 'pernyataanBenar' || name === 'persetujuanPrivasi') return;
         const field = form.elements.namedItem(name);
         if (field && typeof value === 'string') field.value = value;
       });
@@ -3080,7 +3080,7 @@
             <p><strong class="text-slate-900">Kelengkapan Pendaftaran:</strong> Lengkap &amp; Terverifikasi (Database Pusat)</p>
             <p><strong class="text-slate-900">Kesibukan Lain:</strong> ${escapeHtml(item.kesibukanLain)}</p>
             <p><strong class="text-slate-900">Kelebihan &amp; Pengembangan:</strong> ${escapeHtml(item.kelebihanPengembangan)}</p>
-            <p><strong class="text-slate-900">Preferensi Wawancara:</strong> ${escapeHtml(item.jadwalWawancara)}</p>
+            <p><strong class="text-slate-900">Ketentuan Wawancara:</strong> ${escapeHtml(item.jadwalWawancara)}</p>
             <p><strong class="text-slate-900">Jadwal Wawancara Resmi:</strong> ${escapeHtml(document.getElementById('publicInterviewDate')?.textContent || '22 Desember 2026')} • ${escapeHtml(document.getElementById('publicInterviewMethod')?.textContent || 'Offline / tatap muka')} • ${escapeHtml(document.getElementById('publicInterviewLocation')?.textContent || 'Kampus Universitas Al-Irsyad Cilacap (UNAIC)')}</p>
             <p><strong class="text-slate-900">Catatan Pendaftar:</strong> ${escapeHtml(item.catatanTambahan || '-')}</p>
           </div>
@@ -3667,7 +3667,7 @@
             <p><strong>Bidang 1:</strong> ${escapeHtml(item.pilihanBidang1)}</p>
             ${secondDivision ? `<p><strong>Bidang 2:</strong> ${escapeHtml(secondDivision)}</p>` : ''}
             <p><strong>Komitmen Waktu:</strong> ${escapeHtml(item.kesediaanWaktu)}</p>
-            <p><strong>Preferensi Wawancara:</strong> ${escapeHtml(item.jadwalWawancara)}</p>
+            <p><strong>Ketentuan Wawancara:</strong> ${escapeHtml(item.jadwalWawancara)}</p>
           </div>
         </div>
 
@@ -3745,7 +3745,7 @@
       lines.push(
         '',
         '5. JADWAL WAWANCARA & PERSETUJUAN',
-        '- Jadwal Luang untuk Wawancara',
+        '- Informasi Wawancara Resmi',
         '- Pesan, Harapan, atau Catatan Tambahan',
         '- Pernyataan Kebenaran Data'
       );
