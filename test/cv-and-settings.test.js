@@ -266,3 +266,42 @@ test('closing registration blocks applications API and syncs interview-info stat
     assert.equal(state.applicants.length, 1);
   });
 });
+
+test('admin applicants endpoint falls back cleanly when applicant_cvs table does not exist', async () => {
+  const pool = {
+    async query(sql) {
+      const normalized = sql.replace(/\s+/g, ' ').trim();
+      if (normalized.includes("to_regclass('public.applicant_cvs')")) {
+        return { rowCount: 1, rows: [{ has_cv_table: false }] };
+      }
+      assert.ok(!normalized.includes('FROM applicant_cvs'), 'Should not query applicant_cvs when missing');
+      return {
+        rowCount: 1,
+        rows: [{
+          id: '11111111-1111-1111-1111-111111111111',
+          registration_code: 'HMD-TEST0001',
+          namaLengkap: 'Peserta Lama',
+          cv: null,
+          divisions: [{ name: 'Sekretaris', preference: 1 }],
+          dynamicAnswers: {},
+          selectionHistory: []
+        }]
+      };
+    }
+  };
+
+  delete require.cache[require.resolve('../api/admin/applicants')];
+  const applicantsHandler = withMockedDb(pool, () => require('../api/admin/applicants'));
+  await withMockedDb(pool, async () => {
+    const res = createMockRes();
+    await applicantsHandler({
+      method: 'GET',
+      headers: { cookie: makeCookie('super_admin') },
+      query: {}
+    }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.applicants.length, 1);
+    assert.equal(res.body.applicants[0].namaLengkap, 'Peserta Lama');
+    assert.equal(res.body.applicants[0].cv, null);
+  });
+});

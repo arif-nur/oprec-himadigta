@@ -13,20 +13,12 @@ module.exports = async function applicants(req, res) {
   const division = typeof req.query?.division === 'string' ? req.query.division : '';
   const status = typeof req.query?.status === 'string' ? req.query.status : '';
   try {
-    const result = await getPool().query(
-      `SELECT a.id, a.registration_code AS registration_code, a.created_at AS submitted_at,
-              a.nama_lengkap AS "namaLengkap", a.nama_panggilan AS "namaPanggilan",
-              a.nim, a.angkatan_semester AS "angkatanSemester",
-              a.whatsapp, a.email, a.instagram, a.domisili,
-              a.alasan_bidang AS "alasanBidang", a.motivasi,
-              a.peran_himadigta AS "peranHimadigta",
-              a.kesediaan_waktu AS "kesediaanWaktu",
-              a.kesibukan_lain AS "kesibukanLain",
-              a.kelebihan_pengembangan AS "kelebihanPengembangan",
-              a.jadwal_preferensi AS "jadwalWawancara",
-              a.catatan_tambahan AS "catatanTambahan", a.status,
-              a.announcement_result, a.announcement_at,
-              (SELECT jsonb_build_object(
+    const tableCheck = await getPool().query(
+      "SELECT to_regclass('public.applicant_cvs') IS NOT NULL AS has_cv_table"
+    );
+    const hasCvTable = Boolean(tableCheck.rows[0]?.has_cv_table);
+    const cvSelect = hasCvTable
+      ? `(SELECT jsonb_build_object(
                 'namaLengkap', cv.nama_lengkap,
                 'namaPanggilan', cv.nama_panggilan,
                 'nim', cv.nim,
@@ -44,7 +36,23 @@ module.exports = async function applicants(req, res) {
                 'isDeleted', cv.is_deleted,
                 'deletedAt', cv.deleted_at,
                 'updatedAt', cv.updated_at
-              ) FROM applicant_cvs cv WHERE cv.applicant_id = a.id) AS cv,
+              ) FROM applicant_cvs cv WHERE cv.applicant_id = a.id) AS cv,`
+      : 'NULL::jsonb AS cv,';
+
+    const result = await getPool().query(
+      `SELECT a.id, a.registration_code AS registration_code, a.created_at AS submitted_at,
+              a.nama_lengkap AS "namaLengkap", a.nama_panggilan AS "namaPanggilan",
+              a.nim, a.angkatan_semester AS "angkatanSemester",
+              a.whatsapp, a.email, a.instagram, a.domisili,
+              a.alasan_bidang AS "alasanBidang", a.motivasi,
+              a.peran_himadigta AS "peranHimadigta",
+              a.kesediaan_waktu AS "kesediaanWaktu",
+              a.kesibukan_lain AS "kesibukanLain",
+              a.kelebihan_pengembangan AS "kelebihanPengembangan",
+              a.jadwal_preferensi AS "jadwalWawancara",
+              a.catatan_tambahan AS "catatanTambahan", a.status,
+              a.announcement_result, a.announcement_at,
+              ${cvSelect}
               (SELECT jsonb_build_object(
                 'id', i.id, 'startsAt', i.starts_at, 'endsAt', i.ends_at, 'location', i.location,
                 'room', i.room, 'attendance', i.attendance, 'status', i.interview_status,
