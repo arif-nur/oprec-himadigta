@@ -3,9 +3,11 @@ const { sendJson } = require('../../lib/db');
 const HANDLERS = {
   activity: require('../../lib/admin-handlers/activity'),
   announcement: require('../../lib/admin-handlers/announcement'),
+  'applicant-cv': require('../../lib/admin-handlers/applicant-cv'),
   'export-xlsx': require('../../lib/admin-handlers/export-xlsx'),
   'interview-info': require('../../lib/admin-handlers/interview-info'),
   interviews: require('../../lib/admin-handlers/interviews'),
+  'registration-settings': require('../../lib/admin-handlers/registration-settings'),
   scores: require('../../lib/admin-handlers/scores'),
   selection: require('../../lib/admin-handlers/selection'),
   stats: require('../../lib/admin-handlers/stats'),

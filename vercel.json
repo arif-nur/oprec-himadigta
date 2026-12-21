@@ -3,7 +3,7 @@
   "outputDirectory": ".",
   "rewrites": [
     {
-      "source": "/api/admin/:route(selection|interviews|interview-info|scores|stats|announcement|activity|users|export-xlsx)",
+      "source": "/api/admin/:route(selection|interviews|interview-info|scores|stats|announcement|activity|users|export-xlsx|applicant-cv|registration-settings)",
       "destination": "/api/admin/router?route=:route"
     }
   ],

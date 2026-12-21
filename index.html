@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 1
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -64,6 +64,57 @@
       #viewPanitia select,
       #viewPanitia textarea {
         font-size: 16px;
+      }
+
+      .tab-label {
+        display: none;
+      }
+
+      #tabPendaftar,
+      #tabPanitia {
+        padding-left: 0.625rem;
+        padding-right: 0.625rem;
+      }
+
+      #applicantCvPaper {
+        padding: 1rem;
+      }
+
+      #applicantCvModal {
+        padding: 0.5rem;
+      }
+
+      #statusLookupForm {
+        max-width: none;
+      }
+
+      .header-mobile-nav {
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .header-mobile-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      footer p,
+      footer div {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .header-brand-subtitle,
+      .tab-label {
+        display: none;
+      }
+
+      #tabPendaftar,
+      #tabPanitia {
+        padding-left: 0.625rem;
+        padding-right: 0.625rem;
       }
     }
 
@@ -132,14 +183,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
-          <div class="truncate">
+          <div class="truncate header-brand-copy">
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-900 tracking-tight text-sm sm:text-base truncate">HIMADIGTA UNAIC</span>
               <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200/80">
                 OPREC 2026
               </span>
             </div>
-            <p class="text-xs text-slate-500 truncate">Himpunan Mahasiswa Digital Talent • Bisnis Digital UNAIC</p>
+            <p class="text-xs text-slate-500 truncate header-brand-subtitle">Himpunan Mahasiswa Digital Talent • Bisnis Digital UNAIC</p>
           </div>
         </a>
 
@@ -166,7 +217,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span>Formulir</span>
+            <span class="tab-label">Formulir</span>
           </button>
           <button
             type="button"
@@ -179,13 +230,13 @@
             <svg id="headerLockIcon" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span>Mode Panitia</span>
+            <span class="tab-label">Mode Panitia</span>
           </button>
         </div>
       </div>
 
       <!-- Navigasi Ringkas Mobile & Tablet -->
-      <nav class="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-0.5 text-xs" aria-label="Navigasi Mobile">
+      <nav class="header-mobile-nav lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-0.5 text-xs" aria-label="Navigasi Mobile">
         <a href="#heroSection" onclick="navigatePublicSection('heroSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Beranda</a>
         <a href="#infoOprecSection" onclick="navigatePublicSection('infoOprecSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Informasi OPREC</a>
         <a href="#divisiSection" onclick="navigatePublicSection('divisiSection'); return false;" class="shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 transition">Divisi</a>
@@ -1178,6 +1229,41 @@
           </div>
         </section>
 
+        <section id="registrationSettingsPanel" class="hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="registrationSettingsTitle">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <h2 id="registrationSettingsTitle" class="text-base font-bold text-slate-900">Pengaturan Pendaftaran</h2>
+                <span id="regSettingsStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Memuat...</span>
+              </div>
+              <p class="text-xs text-slate-600">Kontrol pembukaan dan penutupan formulir pendaftaran online (khusus Super Admin).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="btnCloseRegistration" onclick="confirmToggleRegistration(false)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                Tutup Pendaftaran
+              </button>
+              <button type="button" id="btnOpenRegistration" onclick="confirmToggleRegistration(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                Buka Pendaftaran
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-slate-500 font-medium">Periode Resmi</div>
+              <div id="regSettingsPeriod" class="font-bold text-slate-900 mt-0.5">17–21 Desember 2026</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-slate-500 font-medium">Jumlah Peserta Terdaftar</div>
+              <div id="regSettingsApplicantCount" class="font-bold text-slate-900 mt-0.5">-</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+              <div class="text-slate-500 font-medium">Terakhir Diubah</div>
+              <div id="regSettingsUpdatedAt" class="font-bold text-slate-900 mt-0.5">-</div>
+            </div>
+          </div>
+          <p id="regSettingsPeriodNote" class="hidden mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5"></p>
+        </section>
+
         <section id="interviewEventAdminPanel" class="hidden rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="interviewEventAdminTitle">
           <h2 id="interviewEventAdminTitle" class="text-base font-bold text-slate-900">Informasi wawancara untuk peserta</h2>
           <p class="mt-1 text-xs text-slate-500">Jam dan ruang dibiarkan kosong sampai dipastikan. Perubahan tersimpan di database dan ditampilkan pada halaman peserta.</p>
@@ -1364,6 +1450,90 @@
     </div>
   </div>
 
+  <!-- Modal Edit CV Pendaftar -->
+  <div id="editApplicantCvModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="editCvModalTitle">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-xl p-5 sm:p-7">
+      <div class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200">
+        <div>
+          <h2 id="editCvModalTitle" class="text-base sm:text-lg font-bold text-slate-900">Edit CV Pendaftar</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Perubahan hanya memengaruhi dokumen CV peserta dan tidak mengubah data asli formulir pendaftaran.</p>
+        </div>
+        <button type="button" onclick="closeEditCvModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">Tutup</button>
+      </div>
+      <form id="editApplicantCvForm" onsubmit="handleEditCvSubmit(event)" class="space-y-4">
+        <input type="hidden" id="editCvApplicantId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label class="font-semibold text-slate-700">Nama Lengkap *
+            <input id="editCvNamaLengkap" required maxlength="160" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">Nama Panggilan *
+            <input id="editCvNamaPanggilan" required maxlength="80" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">NIM *
+            <input id="editCvNim" required maxlength="24" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">Angkatan / Semester *
+            <input id="editCvAngkatanSemester" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">Email *
+            <input id="editCvEmail" type="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">Nomor WhatsApp *
+            <input id="editCvWhatsapp" required maxlength="30" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">Instagram / Medsos
+            <input id="editCvInstagram" maxlength="120" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+          <label class="font-semibold text-slate-700">Domisili *
+            <input id="editCvDomisili" required maxlength="120" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900" />
+          </label>
+        </div>
+        <div class="space-y-3 text-xs">
+          <label class="block font-semibold text-slate-700">Informasi Pendidikan
+            <textarea id="editCvPendidikan" rows="2" maxlength="2000" placeholder="Contoh: S1 Bisnis Digital UNAIC (Angkatan 2025)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+          <label class="block font-semibold text-slate-700">Pengalaman Organisasi
+            <textarea id="editCvPengalamanOrganisasi" rows="2" maxlength="4000" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+          <label class="block font-semibold text-slate-700">Pengalaman Kerja / Kepanitiaan
+            <textarea id="editCvPengalamanKerja" rows="2" maxlength="4000" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+          <label class="block font-semibold text-slate-700">Keterampilan
+            <textarea id="editCvKeterampilan" rows="2" maxlength="3000" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+          <label class="block font-semibold text-slate-700">Deskripsi Diri
+            <textarea id="editCvDeskripsiDiri" rows="2" maxlength="4000" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+          <label class="block font-semibold text-slate-700">Informasi Lain pada CV
+            <textarea id="editCvInformasiLain" rows="2" maxlength="4000" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"></textarea>
+          </label>
+        </div>
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="closeEditCvModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700">Batal</button>
+          <button type="submit" id="saveEditCvButton" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold">Simpan Perubahan CV</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Tindakan Admin (Termasuk Konfirmasi 2 Langkah Hapus CV) -->
+  <div id="confirmActionModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Konfirmasi Tindakan</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div id="confirmModalSecondStepBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input id="confirmModalSecondCheck" type="checkbox" class="mt-0.5 rounded border-rose-300 text-rose-600" />
+          <span>Saya memahami dokumen CV akan dihapus/dinonaktifkan, sementara data pendaftaran asli, hasil seleksi, dan jadwal wawancara tetap aman.</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700">Batal</button>
+        <button type="button" id="confirmModalProceedBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200/80 py-5 mt-10 no-print">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
@@ -1539,6 +1709,8 @@
     let isPanitiaUnlocked = false;
     let isSubmittingApplication = false;
     let lastSubmittedRecord = null;
+    let serverRegistrationStatus = null;
+    let confirmModalAction = null;
 
     // ==================== INISIALISASI APLIKASI ====================
     document.addEventListener('DOMContentLoaded', () => {
@@ -1658,6 +1830,8 @@
       const eventInfoPanel = document.getElementById('interviewEventAdminPanel');
       const canManageInterviewInfo = isPanitiaUnlocked && ['super_admin', 'panitia_seleksi'].includes(currentAdminRole);
       if (eventInfoPanel) eventInfoPanel.classList.toggle('hidden', !canManageInterviewInfo);
+      const regSettingsPanel = document.getElementById('registrationSettingsPanel');
+      if (regSettingsPanel) regSettingsPanel.classList.toggle('hidden', !isPanitiaUnlocked || currentAdminRole !== 'super_admin');
       const canExport = isPanitiaUnlocked && ['super_admin', 'panitia_seleksi'].includes(currentAdminRole);
       ['exportJsonButton', 'exportCsvButton', 'exportXlsxButton'].forEach((id) => {
         const button = document.getElementById(id);
@@ -1707,6 +1881,9 @@
         syncPanitiaLockUI();
         if (['super_admin', 'panitia_seleksi'].includes(result.role)) {
           await loadAdminInterviewInfo();
+        }
+        if (result.role === 'super_admin') {
+          await loadRegistrationSettings();
         }
         if (result.role === 'ketua') {
           await renderPanitiaStats();
@@ -1770,6 +1947,9 @@
         syncPanitiaLockUI();
         if (['super_admin', 'panitia_seleksi'].includes(user.role)) {
           await loadAdminInterviewInfo();
+        }
+        if (user.role === 'super_admin') {
+          await loadRegistrationSettings();
         }
         if (user.role === 'ketua') {
           document.getElementById('panitiaApplicantList').classList.add('hidden');
@@ -1874,6 +2054,10 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Informasi wawancara belum dapat dimuat.');
         renderPublicInterviewInfo(result.interviewInfo);
+        if (result.registrationStatus) {
+          serverRegistrationStatus = result.registrationStatus;
+          checkRegistrationPeriodBanner();
+        }
       } catch (error) {
         console.error('Informasi wawancara publik gagal dimuat:', error);
         if (status) {
@@ -2172,6 +2356,9 @@
 
     // ==================== SUBMIT & KARTU RINGKASAN PENDAFTARAN ====================
     function getRegistrationPeriodMessage() {
+      if (serverRegistrationStatus && serverRegistrationStatus.adminOpen === false) {
+        return serverRegistrationStatus.message || 'Pendaftaran OPREC HIMADIGTA saat ini sedang ditutup oleh panitia.';
+      }
       const now = Date.now();
       if (now < REGISTRATION_START_MS) {
         return 'Pendaftaran OPREC HIMADIGTA dibuka mulai 17 Desember 2026 hingga 21 Desember 2026.';
@@ -3047,9 +3234,31 @@
         </div>
 
         <div class="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
-          <button type="button" onclick="openApplicantCvModal('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
-            Generate / Cetak CV (PDF)
-          </button>
+          ${item.cv?.isDeleted ? `
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+              CV Dihapus oleh Admin
+            </span>
+            ${['super_admin', 'panitia_seleksi'].includes(currentAdminRole) ? `
+              <button type="button" onclick="regenerateApplicantCv('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                Buat Ulang CV
+              </button>
+            ` : ''}
+          ` : `
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${item.cv ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+              ${item.cv ? 'CV Diedit Admin' : 'CV Otomatis dari Formulir'}
+            </span>
+            <button type="button" onclick="openApplicantCvModal('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+              Generate / Cetak CV (PDF)
+            </button>
+            ${['super_admin', 'panitia_seleksi'].includes(currentAdminRole) ? `
+              <button type="button" onclick="openEditCvModal('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-semibold transition">
+                Edit CV
+              </button>
+              <button type="button" onclick="confirmDeleteApplicantCv('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                Hapus CV
+              </button>
+            ` : ''}
+          `}
           <button type="button" onclick="exportSingleApplicantXLSX('${escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">
             Ekspor Excel (.xlsx)
           </button>
@@ -3621,14 +3830,296 @@
       copyTextToClipboard(WA_GROUP_LINK, 'Tautan grup WhatsApp pendaftar berhasil disalin.');
     }
 
+    function getEffectiveCvData(item) {
+      const cv = item.cv || {};
+      const secondDivision = item.divisions?.find((d) => d.preference === 2)?.name || item.pilihanBidang2 || '';
+      return {
+        namaLengkap: cv.namaLengkap || item.namaLengkap || '',
+        namaPanggilan: cv.namaPanggilan || item.namaPanggilan || '',
+        nim: cv.nim || item.nim || '',
+        angkatanSemester: cv.angkatanSemester || item.angkatanSemester || '',
+        email: cv.email || item.email || '',
+        whatsapp: cv.whatsapp || item.whatsapp || '',
+        instagram: cv.instagram !== undefined && cv.instagram !== null ? cv.instagram : (item.instagram || ''),
+        domisili: cv.domisili || item.domisili || '',
+        pilihanBidang1: item.pilihanBidang1 || '',
+        pilihanBidang2: secondDivision,
+        pendidikan: cv.pendidikan || `${item.angkatanSemester || ''} • Prodi Bisnis Digital UNAIC`,
+        pengalamanOrganisasi: cv.pengalamanOrganisasi || item.kesibukanLain || '',
+        pengalamanKerjaKepanitiaan: cv.pengalamanKerjaKepanitiaan || '',
+        keterampilan: cv.keterampilan || item.kelebihanPengembangan || '',
+        deskripsiDiri: cv.deskripsiDiri || item.motivasi || '',
+        informasiLain: cv.informasiLain || item.catatanTambahan || ''
+      };
+    }
+
+    function openConfirmModal({ title, message, requireSecondConfirm = false, danger = false, proceedLabel = 'Lanjutkan', onConfirm }) {
+      const modal = document.getElementById('confirmActionModal');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const msgEl = document.getElementById('confirmModalMessage');
+      const secondBox = document.getElementById('confirmModalSecondStepBox');
+      const secondCheck = document.getElementById('confirmModalSecondCheck');
+      const proceedBtn = document.getElementById('confirmModalProceedBtn');
+      if (!modal || !proceedBtn) return;
+
+      titleEl.textContent = title || 'Konfirmasi';
+      msgEl.textContent = message || '';
+      secondCheck.checked = false;
+      secondBox.classList.toggle('hidden', !requireSecondConfirm);
+      proceedBtn.textContent = proceedLabel;
+      proceedBtn.className = danger
+        ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition'
+        : 'px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition';
+
+      confirmModalAction = async () => {
+        if (requireSecondConfirm && !secondCheck.checked) {
+          showToast('Centang konfirmasi kedua terlebih dahulu sebelum melanjutkan.', 'error');
+          return;
+        }
+        closeConfirmModal();
+        if (typeof onConfirm === 'function') await onConfirm();
+      };
+      proceedBtn.onclick = confirmModalAction;
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmActionModal');
+      if (modal) modal.classList.add('hidden');
+      confirmModalAction = null;
+    }
+
+    async function loadRegistrationSettings() {
+      try {
+        const response = await fetch('/api/admin/registration-settings');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Pengaturan pendaftaran gagal dimuat.');
+        renderRegistrationSettings(result.settings);
+      } catch (error) {
+        console.error('Pengaturan pendaftaran gagal dimuat:', error);
+        showToast(error.message || 'Pengaturan pendaftaran gagal dimuat.', 'error');
+      }
+    }
+
+    function renderRegistrationSettings(settings) {
+      if (!settings) return;
+      const badge = document.getElementById('regSettingsStatusBadge');
+      const periodEl = document.getElementById('regSettingsPeriod');
+      const countEl = document.getElementById('regSettingsApplicantCount');
+      const updatedEl = document.getElementById('regSettingsUpdatedAt');
+      const periodNote = document.getElementById('regSettingsPeriodNote');
+      const btnClose = document.getElementById('btnCloseRegistration');
+      const btnOpen = document.getElementById('btnOpenRegistration');
+
+      const effectiveOpen = Boolean(settings.isOpen && settings.withinOfficialPeriod);
+      if (badge) {
+        badge.textContent = settings.isOpen
+          ? (settings.withinOfficialPeriod ? 'Dibuka' : 'Ditutup (Di Luar Periode Resmi)')
+          : 'Ditutup oleh Admin';
+        badge.className = effectiveOpen
+          ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+      }
+      if (periodEl) periodEl.textContent = settings.officialPeriod?.label || '17–21 Desember 2026';
+      if (countEl) countEl.textContent = `${Number(settings.totalApplicants) || 0} peserta`;
+      if (updatedEl) {
+        updatedEl.textContent = settings.updatedAt
+          ? `${new Date(settings.updatedAt).toLocaleString('id-ID')}${settings.updatedBy ? ` (${settings.updatedBy})` : ''}`
+          : '-';
+      }
+      if (periodNote) {
+        if (!settings.withinOfficialPeriod && settings.periodMessage) {
+          periodNote.textContent = settings.periodMessage;
+          periodNote.classList.remove('hidden');
+        } else {
+          periodNote.textContent = '';
+          periodNote.classList.add('hidden');
+        }
+      }
+      if (btnClose) btnClose.disabled = !settings.isOpen;
+      if (btnOpen) btnOpen.disabled = settings.isOpen || !settings.withinOfficialPeriod;
+    }
+
+    function confirmToggleRegistration(isOpen) {
+      openConfirmModal({
+        title: isOpen ? 'Buka Pendaftaran OPREC?' : 'Tutup Pendaftaran OPREC?',
+        message: isOpen
+          ? 'Formulir pendaftaran online akan dibuka kembali selama masih berada dalam periode resmi 17–21 Desember 2026.'
+          : 'Pendaftaran baru akan ditolak oleh server dan tombol kirim formulir dinonaktifkan. Data peserta lama, cek status, dan fitur ekspor tetap aman.',
+        danger: !isOpen,
+        proceedLabel: isOpen ? 'Ya, Buka Pendaftaran' : 'Ya, Tutup Pendaftaran',
+        onConfirm: () => updateRegistrationStatus(isOpen)
+      });
+    }
+
+    async function updateRegistrationStatus(isOpen) {
+      try {
+        const response = await fetch('/api/admin/registration-settings', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isOpen })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Gagal memperbarui status pendaftaran.');
+        renderRegistrationSettings(result.settings);
+        await loadPublicInterviewInfo();
+        showToast(result.message || 'Status pendaftaran diperbarui.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Gagal memperbarui status pendaftaran.', 'error');
+      }
+    }
+
+    function openEditCvModal(applicantId) {
+      const item = getStoredApplicants().find((x) => x.id === applicantId);
+      const modal = document.getElementById('editApplicantCvModal');
+      if (!item || !modal) return;
+      const cv = getEffectiveCvData(item);
+      document.getElementById('editCvApplicantId').value = item.id;
+      document.getElementById('editCvNamaLengkap').value = cv.namaLengkap;
+      document.getElementById('editCvNamaPanggilan').value = cv.namaPanggilan;
+      document.getElementById('editCvNim').value = cv.nim;
+      document.getElementById('editCvAngkatanSemester').value = cv.angkatanSemester;
+      document.getElementById('editCvEmail').value = cv.email;
+      document.getElementById('editCvWhatsapp').value = cv.whatsapp;
+      document.getElementById('editCvInstagram').value = cv.instagram;
+      document.getElementById('editCvDomisili').value = cv.domisili;
+      document.getElementById('editCvPendidikan').value = cv.pendidikan;
+      document.getElementById('editCvPengalamanOrganisasi').value = cv.pengalamanOrganisasi;
+      document.getElementById('editCvPengalamanKerja').value = cv.pengalamanKerjaKepanitiaan;
+      document.getElementById('editCvKeterampilan').value = cv.keterampilan;
+      document.getElementById('editCvDeskripsiDiri').value = cv.deskripsiDiri;
+      document.getElementById('editCvInformasiLain').value = cv.informasiLain;
+      modal.classList.remove('hidden');
+    }
+
+    function closeEditCvModal() {
+      const modal = document.getElementById('editApplicantCvModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleEditCvSubmit(event) {
+      event.preventDefault();
+      const applicantId = document.getElementById('editCvApplicantId').value;
+      const nama = document.getElementById('editCvNamaLengkap').value.trim();
+      openConfirmModal({
+        title: 'Simpan Perubahan CV?',
+        message: `Simpan perubahan dokumen CV untuk peserta "${nama}"? Data asli formulir pendaftaran peserta tidak akan berubah.`,
+        proceedLabel: 'Simpan Perubahan',
+        onConfirm: () => saveEditedApplicantCv(applicantId)
+      });
+    }
+
+    async function saveEditedApplicantCv(applicantId) {
+      const btn = document.getElementById('saveEditCvButton');
+      if (btn) btn.disabled = true;
+      try {
+        const payload = {
+          applicantId,
+          namaLengkap: document.getElementById('editCvNamaLengkap').value.trim(),
+          namaPanggilan: document.getElementById('editCvNamaPanggilan').value.trim(),
+          nim: document.getElementById('editCvNim').value.trim(),
+          angkatanSemester: document.getElementById('editCvAngkatanSemester').value.trim(),
+          email: document.getElementById('editCvEmail').value.trim(),
+          whatsapp: document.getElementById('editCvWhatsapp').value.trim(),
+          instagram: document.getElementById('editCvInstagram').value.trim(),
+          domisili: document.getElementById('editCvDomisili').value.trim(),
+          pendidikan: document.getElementById('editCvPendidikan').value.trim(),
+          pengalamanOrganisasi: document.getElementById('editCvPengalamanOrganisasi').value.trim(),
+          pengalamanKerjaKepanitiaan: document.getElementById('editCvPengalamanKerja').value.trim(),
+          keterampilan: document.getElementById('editCvKeterampilan').value.trim(),
+          deskripsiDiri: document.getElementById('editCvDeskripsiDiri').value.trim(),
+          informasiLain: document.getElementById('editCvInformasiLain').value.trim()
+        };
+        const response = await fetch('/api/admin/applicant-cv', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Perubahan CV gagal disimpan.');
+        closeEditCvModal();
+        showToast(result.message || 'Perubahan CV berhasil disimpan.', 'success');
+        await refreshApplicants();
+        await showApplicantDetail(applicantId);
+      } catch (error) {
+        showToast(error.message || 'Perubahan CV gagal disimpan.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function confirmDeleteApplicantCv(applicantId) {
+      const item = getStoredApplicants().find((x) => x.id === applicantId);
+      if (!item) return;
+      openConfirmModal({
+        title: 'Hapus Dokumen CV Peserta?',
+        message: `Anda akan menghapus dokumen CV milik ${item.namaLengkap} (${item.registrationCode} • NIM ${item.nim}). Data pendaftaran, hasil seleksi, dan wawancara tidak akan dihapus.`,
+        requireSecondConfirm: true,
+        danger: true,
+        proceedLabel: 'Hapus CV Sekarang',
+        onConfirm: () => deleteApplicantCv(applicantId)
+      });
+    }
+
+    async function deleteApplicantCv(applicantId) {
+      try {
+        const response = await fetch('/api/admin/applicant-cv', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ applicantId, confirm: true })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'CV gagal dihapus.');
+        closeApplicantCvModal();
+        showToast(result.message || 'CV peserta telah dihapus.', 'success');
+        await refreshApplicants();
+        await showApplicantDetail(applicantId);
+      } catch (error) {
+        showToast(error.message || 'CV gagal dihapus.', 'error');
+      }
+    }
+
+    async function regenerateApplicantCv(applicantId) {
+      try {
+        const response = await fetch('/api/admin/applicant-cv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ applicantId, resetOverrides: false })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'CV gagal dibuat ulang.');
+        showToast(result.message || 'CV peserta berhasil dibuat ulang.', 'success');
+        await refreshApplicants();
+        await showApplicantDetail(applicantId);
+      } catch (error) {
+        showToast(error.message || 'CV gagal dibuat ulang.', 'error');
+      }
+    }
+
     function openApplicantCvModal(applicantId) {
       const item = getStoredApplicants().find((x) => x.id === applicantId);
       const modal = document.getElementById('applicantCvModal');
       const content = document.getElementById('applicantCvContent');
       if (!item || !modal || !content) return;
 
+      if (item.cv?.isDeleted) {
+        content.innerHTML = `
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
+            <h3 class="text-base font-bold text-rose-900">Dokumen CV Telah Dihapus</h3>
+            <p class="text-sm text-rose-800">Dokumen CV untuk <strong>${escapeHtml(item.namaLengkap)}</strong> (${escapeHtml(item.registrationCode)}) saat ini dinonaktifkan oleh admin. Data pendaftaran asli, hasil seleksi, dan wawancara tetap tersimpan aman.</p>
+            ${['super_admin', 'panitia_seleksi'].includes(currentAdminRole) ? `
+              <button type="button" onclick="regenerateApplicantCv('${escapeHtml(item.id)}'); closeApplicantCvModal();" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition">
+                Buat Ulang CV dari Data Pendaftaran
+              </button>
+            ` : ''}
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        return;
+      }
+
+      const cv = getEffectiveCvData(item);
       const divConfig = BIDANG_QUESTIONS[item.pilihanBidang1];
-      const secondDivision = item.divisions?.find((d) => d.preference === 2)?.name || item.pilihanBidang2 || '';
       const dynamicRows = divConfig
         ? divConfig.questions.map((q, idx) => {
             const ans = item.dynamicAnswers?.[q.id];
@@ -3645,8 +4136,8 @@
         <div class="border-b-2 border-brand-600 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Curriculum Vitae Calon Anggota HIMADIGTA UNAIC</div>
-            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${escapeHtml(item.namaLengkap)}</h3>
-            <p class="text-sm text-slate-600">${escapeHtml(item.namaPanggilan)} • NIM ${escapeHtml(item.nim)} • ${escapeHtml(item.angkatanSemester)}</p>
+            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">${escapeHtml(cv.namaLengkap)}</h3>
+            <p class="text-sm text-slate-600">${escapeHtml(cv.namaPanggilan)} • NIM ${escapeHtml(cv.nim)} • ${escapeHtml(cv.angkatanSemester)}</p>
           </div>
           <div class="text-xs sm:text-right text-slate-600">
             <div><strong>Kode:</strong> ${escapeHtml(item.registrationCode)}</div>
@@ -3657,15 +4148,16 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Identitas &amp; Kontak</h4>
-            <p><strong>Email:</strong> ${escapeHtml(item.email || '-')}</p>
-            <p><strong>WhatsApp:</strong> ${escapeHtml(item.whatsapp || '-')}</p>
-            ${item.instagram ? `<p><strong>Instagram/Medsos:</strong> ${escapeHtml(item.instagram)}</p>` : ''}
-            <p><strong>Domisili:</strong> ${escapeHtml(item.domisili)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(cv.email || '-')}</p>
+            <p><strong>WhatsApp:</strong> ${escapeHtml(cv.whatsapp || '-')}</p>
+            ${cv.instagram ? `<p><strong>Instagram/Medsos:</strong> ${escapeHtml(cv.instagram)}</p>` : ''}
+            <p><strong>Domisili:</strong> ${escapeHtml(cv.domisili)}</p>
+            <p><strong>Pendidikan:</strong> ${escapeHtml(cv.pendidikan)}</p>
           </div>
           <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pilihan Divisi &amp; Komitmen</h4>
-            <p><strong>Bidang 1:</strong> ${escapeHtml(item.pilihanBidang1)}</p>
-            ${secondDivision ? `<p><strong>Bidang 2:</strong> ${escapeHtml(secondDivision)}</p>` : ''}
+            <p><strong>Bidang 1:</strong> ${escapeHtml(cv.pilihanBidang1)}</p>
+            ${cv.pilihanBidang2 ? `<p><strong>Bidang 2:</strong> ${escapeHtml(cv.pilihanBidang2)}</p>` : ''}
             <p><strong>Komitmen Waktu:</strong> ${escapeHtml(item.kesediaanWaktu)}</p>
             <p><strong>Ketentuan Wawancara:</strong> ${escapeHtml(item.jadwalWawancara)}</p>
           </div>
@@ -3673,12 +4165,13 @@
 
         <div class="rounded-xl border border-slate-200 p-4 space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Profil, Pengalaman &amp; Motivasi</h4>
+          <div><div class="text-xs font-semibold text-slate-600">Deskripsi Diri / Motivasi</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(cv.deskripsiDiri)}</p></div>
           <div><div class="text-xs font-semibold text-slate-600">Alasan Memilih Bidang</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(item.alasanBidang)}</p></div>
-          <div><div class="text-xs font-semibold text-slate-600">Motivasi Bergabung</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(item.motivasi)}</p></div>
           <div><div class="text-xs font-semibold text-slate-600">Peran HIMADIGTA</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(item.peranHimadigta)}</p></div>
-          <div><div class="text-xs font-semibold text-slate-600">Kesibukan &amp; Pengalaman Organisasi</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(item.kesibukanLain)}</p></div>
-          <div><div class="text-xs font-semibold text-slate-600">Kelebihan &amp; Pengembangan Diri</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(item.kelebihanPengembangan)}</p></div>
-          ${item.catatanTambahan ? `<div><div class="text-xs font-semibold text-slate-600">Catatan Tambahan</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(item.catatanTambahan)}</p></div>` : ''}
+          <div><div class="text-xs font-semibold text-slate-600">Pengalaman Organisasi &amp; Kesibukan</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(cv.pengalamanOrganisasi)}</p></div>
+          ${cv.pengalamanKerjaKepanitiaan ? `<div><div class="text-xs font-semibold text-slate-600">Pengalaman Kerja / Kepanitiaan</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(cv.pengalamanKerjaKepanitiaan)}</p></div>` : ''}
+          <div><div class="text-xs font-semibold text-slate-600">Keterampilan &amp; Pengembangan Diri</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(cv.keterampilan)}</p></div>
+          ${cv.informasiLain ? `<div><div class="text-xs font-semibold text-slate-600">Informasi Lain</div><p class="mt-0.5 whitespace-pre-line">${escapeHtml(cv.informasiLain)}</p></div>` : ''}
         </div>
 
         ${dynamicRows ? `
