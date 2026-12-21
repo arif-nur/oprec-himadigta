@@ -1897,7 +1897,12 @@
           document.getElementById('panitiaApplicantList').classList.add('hidden');
         } else {
           document.getElementById('panitiaApplicantList').classList.remove('hidden');
-          await refreshApplicants();
+          try {
+            await refreshApplicants();
+          } catch (loadError) {
+            console.error('Data pendaftar gagal dimuat setelah login:', loadError);
+            showToast(loadError.message || 'Login berhasil, tetapi data pendaftar belum dapat dimuat.', 'error');
+          }
         }
         showToast('Login panitia berhasil.', 'success');
       } catch (error) {

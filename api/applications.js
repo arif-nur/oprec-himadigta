@@ -19,12 +19,17 @@ module.exports = async function applications(req, res) {
   try {
     client = await getPool().connect();
     await client.query('BEGIN');
-    const regSetting = await client.query(
-      'SELECT is_open FROM registration_settings WHERE id = 1'
+    const regTableCheck = await client.query(
+      "SELECT to_regclass('public.registration_settings') IS NOT NULL AS has_settings_table"
     );
-    if (regSetting.rowCount && regSetting.rows[0].is_open === false) {
-      await client.query('ROLLBACK');
-      return sendJson(res, 403, { error: 'Pendaftaran OPREC HIMADIGTA saat ini sedang ditutup oleh panitia.' });
+    if (regTableCheck.rows[0]?.has_settings_table) {
+      const regSetting = await client.query(
+        'SELECT is_open FROM registration_settings WHERE id = 1'
+      );
+      if (regSetting.rowCount && regSetting.rows[0].is_open === false) {
+        await client.query('ROLLBACK');
+        return sendJson(res, 403, { error: 'Pendaftaran OPREC HIMADIGTA saat ini sedang ditutup oleh panitia.' });
+      }
     }
     if (!await consumeRateLimit(client, req, 'application', 20, 60)) {
       await client.query('ROLLBACK');
