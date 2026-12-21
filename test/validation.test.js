@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { DIVISIONS, DIVISION_QUESTIONS, validateRegistrationPeriod, validateApplication } = require('../lib/validation');
+const fs = require('node:fs');
+const { DIVISIONS, DIVISION_QUESTIONS, REGISTRATION_END_ISO, validateRegistrationPeriod, validateApplication } = require('../lib/validation');
 
 function validApplication(division) {
   return {
@@ -70,9 +71,17 @@ test('rejects oversized fields and a missing required identity field', () => {
   assert.match(validateApplication(missing), /nim wajib/i);
 });
 
-test('enforces registration period between 17 and 21 December 2026 WIB', () => {
+test('enforces registration period through 21 December 2026 at 23:59:59.999 WIB', () => {
   assert.match(validateRegistrationPeriod(new Date('2026-12-16T23:59:59+07:00')), /17 Desember 2026/i);
   assert.equal(validateRegistrationPeriod(new Date('2026-12-17T00:00:00+07:00')), null);
   assert.equal(validateRegistrationPeriod(new Date('2026-12-21T23:59:59+07:00')), null);
-  assert.match(validateRegistrationPeriod(new Date('2026-12-22T00:00:00+07:00')), /21 Desember 2026/i);
+  assert.equal(validateRegistrationPeriod(new Date('2026-12-21T23:59:59.999+07:00')), null);
+  assert.match(validateRegistrationPeriod(new Date('2026-12-22T00:00:00+07:00')), /21 Desember 2026 pukul 23\.59 WIB/i);
+});
+
+test('frontend and backend share the same exclusive registration cutoff', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const match = html.match(/const REGISTRATION_END_MS = new Date\('([^']+)'\)\.getTime\(\);/);
+  assert.ok(match, 'Frontend registration cutoff should be defined.');
+  assert.equal(new Date(match[1]).toISOString(), new Date(REGISTRATION_END_ISO).toISOString());
 });

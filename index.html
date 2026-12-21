@@ -1704,7 +1704,7 @@
     const WA_ADMIN_NUMBER = '6285236765065';
     const WA_GROUP_LINK = 'https://chat.whatsapp.com/GZlMWjFSGEVBpcHT2Eenwk?s=cl&p=a&iam=2';
     const REGISTRATION_START_MS = new Date('2026-12-17T00:00:00+07:00').getTime();
-    const REGISTRATION_END_MS = new Date('2026-12-21T23:59:59.999+07:00').getTime();
+    const REGISTRATION_END_MS = new Date('2026-12-22T00:00:00+07:00').getTime();
 
     let isPanitiaUnlocked = false;
     let isSubmittingApplication = false;
@@ -1737,6 +1737,13 @@
 
         restoreDraft();
         checkRegistrationPeriodBanner();
+        window.setTimeout(
+          checkRegistrationPeriodBanner,
+          Math.max(0, REGISTRATION_END_MS - Date.now())
+        );
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkRegistrationPeriodBanner();
+        });
         updateLiveSummary();
         updateProgressBar();
         renderGoogleFormTemplate();
@@ -2361,10 +2368,10 @@
       }
       const now = Date.now();
       if (now < REGISTRATION_START_MS) {
-        return 'Pendaftaran OPREC HIMADIGTA dibuka mulai 17 Desember 2026 hingga 21 Desember 2026.';
+        return 'Pendaftaran OPREC HIMADIGTA dibuka mulai 17 Desember 2026 hingga 21 Desember 2026 pukul 23.59 WIB.';
       }
-      if (now > REGISTRATION_END_MS) {
-        return 'Pendaftaran OPREC HIMADIGTA telah ditutup pada 21 Desember 2026.';
+      if (now >= REGISTRATION_END_MS) {
+        return 'Pendaftaran OPREC HIMADIGTA telah ditutup pada 21 Desember 2026 pukul 23.59 WIB.';
       }
       return '';
     }
